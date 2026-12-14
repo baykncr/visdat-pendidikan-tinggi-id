@@ -3,80 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Akses Pendidikan Tinggi di Indonesia (BPS 2018–2025)</title>
+  <title>Akses Pendidikan Tinggi di Indonesia (2018–2025) — Visualisasi Data BPS</title>
   <meta
     name="description"
-    content="Dashboard interaktif visualisasi data akses pendidikan tinggi di Indonesia (perguruan tinggi, dosen, dan mahasiswa PTN & PTS per provinsi) bersumber resmi dari BPS dan PDDikti 2018–2025."
+    content="Laporan visual interaktif sebaran perguruan tinggi, dosen, dan mahasiswa PTN & PTS di 38 provinsi Indonesia berdasarkan data resmi BPS & PDDikti tahun 2018–2025."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="page-wrapper">
-    <!-- HEADER -->
-    <header class="site-header fade-up" style="--delay: 0ms">
-      <div class="header-main">
-        <div class="header-copy">
-          <p class="eyebrow">CAK4XBB3 Visualisasi Data &middot; Telkom University</p>
-          <h1>Akses Pendidikan Tinggi di Indonesia</h1>
-          <p class="subtitle">
-            Eksplorasi sebaran perguruan tinggi, dosen, dan mahasiswa (PTN &amp; PTS) di 38 provinsi Indonesia berdasarkan data resmi Badan Pusat Statistik (BPS) &amp; PDDikti tahun 2018–2025.
+  <!-- TOP UTILITY MASTHEAD BAR -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <span class="edition-tag">CAK4XBB3 VISUALISASI DATA</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>Telkom University &middot; Fakultas Informatika</span>
+      </div>
+      <div class="utility-right">
+        <span id="dataStatusText" class="data-stamp" role="status" aria-live="polite">Memuat data BPS...</span>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <a
+          id="bpsSourceTopLink"
+          href="https://www.bps.go.id/id/statistics-table/3/Y21kVGRHNXZVMEl3S3pCRlIyMHJRbnB1WkVZemR6MDkjMyMwMDAw/jumlah-perguruan-tinggi-sup-1-sup-dosen-dan-mahasiswa-negeri-dan-swasta-di-bawah-kementerian-riset-teknologi-dan-pendidikan-tinggi-kementerian-pendidikan-dan-kebudayaan-menurut-provinsi.html?year=2025"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Tabel Resmi BPS &#8599;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container page-shell">
+    <!-- EDITORIAL HEADER -->
+    <header class="masthead fade-up" style="--delay: 0ms">
+      <div class="masthead-grid">
+        <div class="masthead-headline">
+          <p class="kicker">Atlas Data Pendidikan Tinggi &middot; 2018–2025</p>
+          <h1>Peta Akses Pendidikan Tinggi di Indonesia</h1>
+          <p class="deck">
+            Menelusuri ketimpangan sebaran kampus, pergeseran peran PTN dan PTS, serta rasio beban dosen terhadap mahasiswa di 38 provinsi menggunakan data resmi BPS dan PDDikti.
           </p>
         </div>
-        <div class="header-meta">
-          <div id="dataStatusBadge" class="status-badge" role="status" aria-live="polite">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="dataStatusText">Memuat data resmi BPS...</span>
-          </div>
-          <a
-            id="bpsSourceTopLink"
-            class="source-pill"
-            href="https://www.bps.go.id/id/statistics-table/3/Y21kVGRHNXZVMEl3S3pCRlIyMHJRbnB1WkVZemR6MDkjMyMwMDAw/jumlah-perguruan-tinggi-sup-1-sup-dosen-dan-mahasiswa-negeri-dan-swasta-di-bawah-kementerian-riset-teknologi-dan-pendidikan-tinggi-kementerian-pendidikan-dan-kebudayaan-menurut-provinsi.html?year=2025"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Lihat Tabel Resmi BPS &#8599;
-          </a>
-        </div>
+
+        <aside class="masthead-legend" aria-label="Legenda warna utama">
+          <p class="legend-heading">Kunci Warna Grafis</p>
+          <ul class="swatch-list">
+            <li><span class="swatch swatch--ptn"></span><span>PTN (Negeri)</span></li>
+            <li><span class="swatch swatch--pts"></span><span>PTS (Swasta)</span></li>
+            <li><span class="swatch swatch--hl"></span><span>Provinsi Sorotan</span></li>
+          </ul>
+          <p class="legend-tip">Tips: klik batang provinsi atau titik pada grafik untuk langsung menyorot provinsi tersebut.</p>
+        </aside>
       </div>
     </header>
 
-    <!-- FILTER CONTROLS -->
-    <section class="controls-card fade-up" style="--delay: 60ms" aria-label="Filter visualisasi">
-      <div class="controls-grid">
-        <div class="control-group">
-          <label for="yearSelect">Tahun Data</label>
-          <select id="yearSelect" aria-label="Pilih tahun data"></select>
+    <!-- INTERACTIVE CONTROL RIBBON -->
+    <section class="control-band fade-up" style="--delay: 60ms" aria-label="Kontrol filter data">
+      <!-- Baris 1: Tahun interaktif + Tombol Putar Animasi -->
+      <div class="timeline-row">
+        <div class="timeline-label-wrap">
+          <label for="yearSelect" class="micro-label">Periode Tahun</label>
+          <button type="button" id="playTimelineBtn" class="btn-play" aria-pressed="false" title="Putar perubahan data dari 2018 sampai 2025">
+            <span id="playBtnIcon" aria-hidden="true">&#9654;</span>
+            <span id="playBtnLabel">Putar 2018–2025</span>
+          </button>
         </div>
+        <div id="yearPills" class="year-pills" role="group" aria-label="Pilih tahun data"></div>
+        <!-- Select tersembunyi secara visual pada desktop, tetap sinkron untuk aksesibilitas & mobile kecil -->
+        <select id="yearSelect" class="sr-only-desktop" aria-label="Dropdown pilih tahun data"></select>
+      </div>
 
-        <div class="control-group">
-          <label for="indicatorSelect">Indikator Utama</label>
-          <select id="indicatorSelect" aria-label="Pilih indikator utama">
+      <!-- Baris 2: Dropdown Filter Utama -->
+      <div class="filter-row">
+        <div class="field">
+          <label for="indicatorSelect" class="micro-label">Indikator</label>
+          <select id="indicatorSelect">
             <option value="mhs" selected>Jumlah Mahasiswa</option>
             <option value="dosen">Jumlah Dosen</option>
             <option value="pt">Jumlah Perguruan Tinggi</option>
           </select>
         </div>
 
-        <div class="control-group">
-          <label for="statusSelect">Status Perguruan Tinggi</label>
-          <select id="statusSelect" aria-label="Pilih status perguruan tinggi">
-            <option value="total" selected>Total (PTN + PTS)</option>
+        <div class="field">
+          <label for="statusSelect" class="micro-label">Status Institusi</label>
+          <select id="statusSelect">
+            <option value="total" selected>Semua (PTN + PTS)</option>
             <option value="negeri">PTN (Negeri)</option>
             <option value="swasta">PTS (Swasta)</option>
           </select>
         </div>
 
-        <div class="control-group">
-          <label for="regionSelect">Filter Wilayah / Pulau</label>
-          <select id="regionSelect" aria-label="Pilih wilayah atau pulau">
-            <option value="ALL" selected>Semua Wilayah (Indonesia)</option>
-            <option value="Jawa">Jawa</option>
+        <div class="field">
+          <label for="regionSelect" class="micro-label">Cakupan Wilayah</label>
+          <select id="regionSelect">
+            <option value="ALL" selected>Seluruh Indonesia</option>
+            <option value="Jawa">Pulau Jawa</option>
             <option value="Sumatera">Sumatera</option>
             <option value="Sulawesi">Sulawesi</option>
             <option value="Kalimantan">Kalimantan</option>
@@ -85,199 +113,198 @@
           </select>
         </div>
 
-        <div class="control-group">
-          <label for="highlightSelect">Sorot Provinsi</label>
-          <select id="highlightSelect" aria-label="Pilih provinsi yang disorot"></select>
+        <div class="field">
+          <label for="highlightSelect" class="micro-label">Provinsi Sorotan</label>
+          <select id="highlightSelect"></select>
         </div>
 
-        <div class="control-actions">
-          <button type="button" id="resetFilterBtn" class="btn-reset" title="Kembalikan semua filter ke pengaturan awal">
-            Reset Filter
-          </button>
+        <div class="field field--action">
+          <button type="button" id="resetFilterBtn" class="btn-ghost">Reset</button>
         </div>
       </div>
     </section>
 
-    <!-- KPI CARDS -->
-    <section class="kpi-grid" aria-label="Ringkasan indikator utama">
-      <article class="kpi-card fade-up" style="--delay: 120ms">
-        <div class="kpi-head">
-          <span class="kpi-label">Total Mahasiswa</span>
-          <span id="kpiMhsScope" class="kpi-scope">Nasional &middot; 2025</span>
+    <!-- EDITORIAL METRICS STRIP (KPI WITH COUNT-UP) -->
+    <section class="kpi-strip fade-up" style="--delay: 120ms" aria-label="Ringkasan angka utama">
+      <article class="metric-cell">
+        <div class="metric-top">
+          <span class="metric-label">Mahasiswa</span>
+          <span id="kpiMhsScope" class="metric-scope">Nasional &middot; 2025</span>
         </div>
-        <p id="kpiMhsValue" class="kpi-value">0</p>
-        <p id="kpiMhsSub" class="kpi-sub">Memuat...</p>
+        <p id="kpiMhsValue" class="metric-figure">0</p>
+        <p id="kpiMhsSub" class="metric-delta">Memuat...</p>
       </article>
 
-      <article class="kpi-card fade-up" style="--delay: 180ms">
-        <div class="kpi-head">
-          <span class="kpi-label">Total Dosen</span>
-          <span id="kpiDosenScope" class="kpi-scope">Nasional &middot; 2025</span>
+      <article class="metric-cell">
+        <div class="metric-top">
+          <span class="metric-label">Tenaga Pendidik (Dosen)</span>
+          <span id="kpiDosenScope" class="metric-scope">Nasional &middot; 2025</span>
         </div>
-        <p id="kpiDosenValue" class="kpi-value">0</p>
-        <p id="kpiDosenSub" class="kpi-sub">Memuat...</p>
+        <p id="kpiDosenValue" class="metric-figure">0</p>
+        <p id="kpiDosenSub" class="metric-delta">Memuat...</p>
       </article>
 
-      <article class="kpi-card fade-up" style="--delay: 240ms">
-        <div class="kpi-head">
-          <span class="kpi-label">Perguruan Tinggi</span>
-          <span id="kpiPtScope" class="kpi-scope">Nasional &middot; 2025</span>
+      <article class="metric-cell">
+        <div class="metric-top">
+          <span class="metric-label">Perguruan Tinggi</span>
+          <span id="kpiPtScope" class="metric-scope">Nasional &middot; 2025</span>
         </div>
-        <p id="kpiPtValue" class="kpi-value">0</p>
-        <p id="kpiPtSub" class="kpi-sub">Memuat...</p>
+        <p id="kpiPtValue" class="metric-figure">0</p>
+        <p id="kpiPtSub" class="metric-delta">Memuat...</p>
       </article>
 
-      <article class="kpi-card kpi-card--accent fade-up" style="--delay: 300ms">
-        <div class="kpi-head">
-          <span class="kpi-label">Rasio Mahasiswa : Dosen</span>
-          <span id="kpiRasioScope" class="kpi-scope">Nasional &middot; 2025</span>
+      <article class="metric-cell metric-cell--highlight">
+        <div class="metric-top">
+          <span class="metric-label">Rasio Mahasiswa : Dosen</span>
+          <span id="kpiRasioScope" class="metric-scope">Nasional &middot; 2025</span>
         </div>
-        <p id="kpiRasioValue" class="kpi-value">0</p>
-        <p id="kpiRasioSub" class="kpi-sub">Memuat...</p>
+        <p id="kpiRasioValue" class="metric-figure">0</p>
+        <p id="kpiRasioSub" class="metric-delta">Memuat...</p>
       </article>
     </section>
 
-    <!-- CHARTS GRID -->
-    <main class="charts-grid">
-      <!-- CHART 1: BAR -->
-      <section class="chart-card chart-card--wide fade-up" style="--delay: 360ms" aria-labelledby="barChartTitle">
-        <div class="chart-header">
-          <div>
-            <span class="chart-kicker">Chart 1 &middot; Perbandingan Antar Provinsi</span>
-            <h2 id="barChartTitle" class="chart-title">Peringkat Provinsi</h2>
-            <p id="barChartSubtitle" class="chart-subtitle"></p>
+    <!-- MAIN VISUALIZATION PLATES -->
+    <main class="figures-layout">
+      <!-- FIGURE 01: HORIZONTAL BAR -->
+      <section class="figure-plate figure-plate--full fade-up" style="--delay: 180ms" aria-labelledby="barChartTitle">
+        <div class="figure-head">
+          <div class="figure-titles">
+            <span class="fig-num">01 / SEBARAN PER PROVINSI</span>
+            <h2 id="barChartTitle" class="fig-title">Peringkat Provinsi</h2>
+            <p id="barChartSubtitle" class="fig-note"></p>
           </div>
-          <div class="chart-tools">
-            <div class="segmented-control" role="group" aria-label="Jumlah provinsi ditampilkan">
-              <button type="button" id="barModeTop" class="seg-btn is-active" aria-pressed="true">Top 12</button>
-              <button type="button" id="barModeAll" class="seg-btn" aria-pressed="false">Semua Provinsi</button>
+          <div class="figure-controls">
+            <div class="tab-switch" role="group" aria-label="Mode tampilan provinsi">
+              <button type="button" id="barModeTop" class="tab-btn is-active" aria-pressed="true">Top 12</button>
+              <button type="button" id="barModeAll" class="tab-btn" aria-pressed="false">Semua Provinsi</button>
             </div>
           </div>
         </div>
-        <div id="barChartWrap" class="chart-canvas-wrap chart-canvas-wrap--bar">
+        <div id="barChartWrap" class="canvas-box canvas-box--bar">
           <canvas
             id="barChart"
             role="img"
-            aria-label="Diagram batang perbandingan jumlah mahasiswa, dosen, atau perguruan tinggi menurut provinsi di Indonesia"
+            aria-label="Diagram batang horizontal peringkat provinsi berdasarkan jumlah mahasiswa, dosen, atau perguruan tinggi"
           ></canvas>
         </div>
       </section>
 
-      <!-- CHART 2: LINE -->
-      <section class="chart-card fade-up" style="--delay: 420ms" aria-labelledby="lineChartTitle">
-        <div class="chart-header">
-          <div>
-            <span class="chart-kicker">Chart 2 &middot; Tren Tahunan 2018–2025</span>
-            <h2 id="lineChartTitle" class="chart-title">Tren Pertumbuhan PTN vs PTS</h2>
-            <p id="lineChartSubtitle" class="chart-subtitle">Klik label legend untuk menyembunyikan atau menampilkan seri.</p>
+      <!-- FIGURE 02: LINE TREND + FIGURE 03: DOUGHNUT (ASYMMETRIC 7:5 SPLIT) -->
+      <div class="figures-split">
+        <section class="figure-plate figure-plate--major fade-up" style="--delay: 240ms" aria-labelledby="lineChartTitle">
+          <div class="figure-head">
+            <div class="figure-titles">
+              <span class="fig-num">02 / TRAJEKTORI 2018–2025</span>
+              <h2 id="lineChartTitle" class="fig-title">Tren Tahunan PTN vs PTS</h2>
+              <p id="lineChartSubtitle" class="fig-note">Klik item legend untuk menyembunyikan atau memunculkan garis seri.</p>
+            </div>
           </div>
-        </div>
-        <div class="chart-canvas-wrap">
-          <canvas
-            id="lineChart"
-            role="img"
-            aria-label="Diagram garis tren pertumbuhan mahasiswa, dosen, atau perguruan tinggi PTN dan PTS tahun 2018 sampai 2025"
-          ></canvas>
-        </div>
-      </section>
-
-      <!-- CHART 3: DOUGHNUT -->
-      <section class="chart-card fade-up" style="--delay: 480ms" aria-labelledby="doughnutChartTitle">
-        <div class="chart-header">
-          <div>
-            <span class="chart-kicker">Chart 3 &middot; Komposisi Negeri vs Swasta</span>
-            <h2 id="doughnutChartTitle" class="chart-title">Proporsi PTN vs PTS</h2>
-            <p id="doughnutChartSubtitle" class="chart-subtitle"></p>
+          <div class="canvas-box canvas-box--line">
+            <canvas
+              id="lineChart"
+              role="img"
+              aria-label="Diagram garis tren pertumbuhan mahasiswa, dosen, atau perguruan tinggi PTN dan PTS tahun 2018 hingga 2025"
+            ></canvas>
           </div>
-        </div>
-        <div class="chart-canvas-wrap chart-canvas-wrap--doughnut">
-          <canvas
-            id="doughnutChart"
-            role="img"
-            aria-label="Diagram donat proporsi perguruan tinggi negeri dibandingkan perguruan tinggi swasta"
-          ></canvas>
-        </div>
-        <div id="doughnutStats" class="doughnut-stats" aria-live="polite"></div>
-      </section>
+        </section>
 
-      <!-- CHART 4: SCATTER -->
-      <section class="chart-card chart-card--wide fade-up" style="--delay: 540ms" aria-labelledby="scatterChartTitle">
-        <div class="chart-header">
-          <div>
-            <span class="chart-kicker">Chart 4 &middot; Hubungan Dosen vs Mahasiswa</span>
-            <h2 id="scatterChartTitle" class="chart-title">Rasio Dosen terhadap Mahasiswa per Provinsi</h2>
-            <p id="scatterChartSubtitle" class="chart-subtitle">
-              Garis putus-putus menunjukkan rata-rata rasio wilayah. Titik di atas garis berarti beban mahasiswa per dosen lebih tinggi dari rata-rata.
+        <section class="figure-plate figure-plate--minor fade-up" style="--delay: 300ms" aria-labelledby="doughnutChartTitle">
+          <div class="figure-head">
+            <div class="figure-titles">
+              <span class="fig-num">03 / KOMPOSISI NEGERI &amp; SWASTA</span>
+              <h2 id="doughnutChartTitle" class="fig-title">Proporsi PTN vs PTS</h2>
+              <p id="doughnutChartSubtitle" class="fig-note"></p>
+            </div>
+          </div>
+          <div class="canvas-box canvas-box--doughnut">
+            <canvas
+              id="doughnutChart"
+              role="img"
+              aria-label="Diagram donat perbandingan pangsa perguruan tinggi negeri dan swasta"
+            ></canvas>
+          </div>
+          <div id="doughnutStats" class="share-summary" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- FIGURE 04: SCATTER PLOT -->
+      <section class="figure-plate figure-plate--full fade-up" style="--delay: 360ms" aria-labelledby="scatterChartTitle">
+        <div class="figure-head">
+          <div class="figure-titles">
+            <span class="fig-num">04 / KESEIMBANGAN BEBAN AJAR</span>
+            <h2 id="scatterChartTitle" class="fig-title">Hubungan Jumlah Dosen dan Mahasiswa per Provinsi</h2>
+            <p id="scatterChartSubtitle" class="fig-note">
+              Garis diagonal putus-putus menandai rata-rata rasio wilayah. Titik di atas garis berarti beban mahasiswa per dosen lebih tinggi daripada rata-rata.
             </p>
           </div>
-          <div class="chart-tools">
-            <label class="toggle-check" for="includeBantenToggle">
+          <div class="figure-controls">
+            <label class="check-pill" for="includeBantenToggle">
               <input type="checkbox" id="includeBantenToggle" checked />
               <span>Sertakan Banten (outlier Universitas Terbuka)</span>
             </label>
           </div>
         </div>
-        <div class="chart-canvas-wrap chart-canvas-wrap--scatter">
+        <div class="canvas-box canvas-box--scatter">
           <canvas
             id="scatterChart"
             role="img"
-            aria-label="Diagram sebar hubungan jumlah dosen pada sumbu X dan jumlah mahasiswa pada sumbu Y per provinsi"
+            aria-label="Diagram sebar hubungan jumlah dosen pada sumbu horizontal dan jumlah mahasiswa pada sumbu vertikal per provinsi"
           ></canvas>
         </div>
       </section>
     </main>
 
-    <!-- AUTOMATIC INSIGHT CARD -->
-    <section class="insight-card fade-up" style="--delay: 600ms" aria-labelledby="insightHeading">
-      <div class="insight-header">
+    <!-- EDITORIAL BRIEFING / AUTOMATIC INSIGHTS -->
+    <section class="briefing-section fade-up" style="--delay: 420ms" aria-labelledby="insightHeading">
+      <div class="briefing-head">
         <div>
-          <span class="chart-kicker">Ringkasan Otomatis Berbasis Data Aktual</span>
-          <h2 id="insightHeading" class="chart-title">Temuan Utama dari Data Terpilih</h2>
+          <span class="fig-num">CATATAN TEMUAN</span>
+          <h2 id="insightHeading" class="briefing-title">Pembacaan Utama dari Irisan Data Aktif</h2>
         </div>
-        <span id="insightContextPill" class="context-pill">Indonesia &middot; 2025</span>
+        <span id="insightContextPill" class="briefing-tag">Indonesia &middot; 2025</span>
       </div>
-      <ul id="insightList" class="insight-list"></ul>
+      <ol id="insightList" class="briefing-grid"></ol>
     </section>
 
-    <!-- FOOTER / DATA SOURCE -->
-    <footer class="site-footer fade-up" style="--delay: 660ms">
-      <div class="footer-grid">
-        <div class="footer-block">
+    <!-- FOOTER / COLOPHON -->
+    <footer class="colophon fade-up" style="--delay: 480ms">
+      <div class="colophon-grid">
+        <div class="colophon-col">
           <h3>Sumber Data Resmi</h3>
-          <p id="footerDatasetName">
-            Jumlah Perguruan Tinggi, Dosen, dan Mahasiswa (Negeri dan Swasta) di Bawah Kementerian Pendidikan Tinggi, Sains, dan Teknologi Menurut Provinsi.
+          <p>
+            <em>Jumlah Perguruan Tinggi, Dosen, dan Mahasiswa (Negeri dan Swasta) di Bawah Kementerian Pendidikan Tinggi, Sains, dan Teknologi Menurut Provinsi</em> (2018–2025).
           </p>
-          <p class="footer-links">
-            Instansi: <strong>Badan Pusat Statistik (BPS)</strong> (Sumber primer: PDDikti Kemendiktisaintek)<br />
-            Tautan resmi:
+          <p>
+            Instansi: <strong>Badan Pusat Statistik (BPS)</strong> &mdash; Sumber primer: PDDikti Kemendiktisaintek.<br />
+            Tautan:
             <a
               id="footerSourceUrl"
               href="https://www.bps.go.id/id/statistics-table/3/Y21kVGRHNXZVMEl3S3pCRlIyMHJRbnB1WkVZemR6MDkjMyMwMDAw/jumlah-perguruan-tinggi-sup-1-sup-dosen-dan-mahasiswa-negeri-dan-swasta-di-bawah-kementerian-riset-teknologi-dan-pendidikan-tinggi-kementerian-pendidikan-dan-kebudayaan-menurut-provinsi.html?year=2025"
               target="_blank"
               rel="noopener noreferrer"
             >
-              bps.go.id — Tabel Statistik Pendidikan Tinggi (2018–2025)
+              bps.go.id/id/statistics-table (2018–2025)
             </a>
           </p>
         </div>
 
-        <div class="footer-block">
-          <h3>Catatan Metodologi &amp; Transparansi</h3>
+        <div class="colophon-col">
+          <h3>Metodologi &amp; Catatan Data</h3>
           <p id="footerMetaStats">Memuat metadata dataset...</p>
-          <p class="footer-note">
-            Catatan BPS: Tahun 2018–2022 mencakup 34 provinsi, sedangkan 2023–2025 mencakup 38 provinsi (pemekaran wilayah Papua). Provinsi Banten mencatatkan jumlah mahasiswa PTN sangat besar karena domisili pusat Universitas Terbuka (UT).
+          <p class="muted-copy">
+            Tahun 2018–2022 mencakup 34 provinsi, sedangkan 2023–2025 mencakup 38 provinsi (pemekaran wilayah Papua). Angka mahasiswa PTN di Banten mencakup mahasiswa Universitas Terbuka (UT) yang berpusat di Tangerang Selatan.
           </p>
         </div>
 
-        <div class="footer-block">
-          <h3>Informasi Proyek</h3>
+        <div class="colophon-col">
+          <h3>Tim &amp; Repositori</h3>
           <p>
             Final Project <strong>CAK4XBB3 Visualisasi Data</strong><br />
             Fakultas Informatika, Telkom University
           </p>
-          <p class="footer-note">
+          <p class="muted-copy">
             Anggota: <strong>TODO: Isi Nama &amp; NIM Kelompok</strong><br />
-            Repositori:
+            Kode sumber:
             <a
               href="https://github.com/baykncr/visdat-pendidikan-tinggi-id"
               target="_blank"
@@ -291,7 +318,7 @@
     </footer>
   </div>
 
-  <!-- Urutan script sesuai standar: Chart.js CDN -> Data BPS -> App -->
+  <!-- Urutan script: Chart.js CDN -> Data resmi BPS -> Logika dashboard -->
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script defer src="data/bps-data.js"></script>
   <script defer src="app.js"></script>

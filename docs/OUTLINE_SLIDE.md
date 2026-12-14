@@ -38,7 +38,7 @@
 ## Slide 4 — Desain Dashboard & Palet Warna (1 menit)
 - *[Sisipkan screenshot penuh dashboard dari URL Vercel]*
 - **Arsitektur 1 Halaman Mobile-First:** Header + Badge BPS → 5 Filter Dropdown → 4 KPI Count-Up → 4 Chart Chart.js (Bar, Line, Doughnut, Scatter) → Kartu Insight Otomatis → Footer Sumber Data.
-- **Palet Warna Konsisten & Ramah Buta Warna:** Biru (`#1d4ed8`) = PTN, Teal (`#0d9488`) = PTS, Merah Coral (`#e11d48`) = Provinsi Sorotan (default: Jawa Barat).
+- **Palet Warna Konsisten & Ramah Buta Warna (Gaya Editorial):** Biru Prusia (`#1b4965`) = PTN, Terracotta (`#c86d2d`) = PTS, Vermilion (`#c81e3a`) = Provinsi Sorotan (default: Jawa Barat).
 
 ---
 

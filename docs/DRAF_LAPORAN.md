@@ -59,7 +59,7 @@ Terdapat dua catatan penting kualitas data BPS yang kami tangani secara transpar
 
 > `TODO: Sisipkan screenshot utuh dashboard dari URL Vercel publik di sini (Gambar 1).`
 
-Dashboard menerapkan palet warna konsisten yang ramah buta warna: **Biru Akademik (`#1d4ed8`)** untuk PTN, **Teal (`#0d9488`)** untuk PTS, **Slate (`#334155`)** untuk Total, dan **Merah Coral (`#e11d48`)** untuk provinsi sorotan (default: Jawa Barat).
+Dashboard mengusung gaya editorial data journalism (*warm paper & ink*) dengan palet warna konsisten yang ramah buta warna: **Biru Prusia (`#1b4965`)** untuk PTN, **Terracotta (`#c86d2d`)** untuk PTS, **Charcoal (`#2c2b28`)** untuk Total, dan **Vermilion (`#c81e3a`)** untuk provinsi sorotan (default: Jawa Barat).
 
 ### 3.1 Chart 1 — Bar Chart Horizontal (Peringkat Antar Provinsi)
 > `TODO: Sisipkan screenshot Chart 1 (Bar Chart 2025) di sini.`
@@ -96,10 +96,10 @@ Visualisasi proporsi menyingkap kontras struktural yang tajam pada tahun 2025:
 
 > `TODO: Sisipkan screenshot interaksi (misal perubahan dropdown Tahun/Indikator, toggle legend, dan toggle outlier Banten).`
 
-1. **5 Filter Terintegrasi:** Dropdown *Tahun (2018–2025)*, *Indikator (Mahasiswa/Dosen/PT)*, *Status (Total/PTN/PTS)*, *Wilayah/Pulau*, dan *Sorot Provinsi* memperbarui keempat chart melalui `chart.update()` (tanpa membuat ulang instance canvas), menyegarkan KPI, serta menghasilkan kalimat insight baru secara otomatis.
+1. **Kontrol Filter & Direct Manipulation:** Bar tombol **Tahun (2018–2025)** dan 4 dropdown (*Indikator*, *Status PTN/PTS/Total*, *Wilayah/Pulau*, *Provinsi Sorotan*) memperbarui keempat chart melalui `chart.update()` (tanpa membuat ulang instance canvas). Pengguna juga dapat **mengklik langsung batang provinsi pada Bar Chart atau titik pada Scatter Plot** untuk menyorot provinsi tersebut di seluruh dashboard.
 2. **Kontrol Eksplorasi Khusus:** Tombol segmen **Top 12 / Semua Provinsi** pada Bar Chart (tinggi canvas otomatis meluas untuk 38 provinsi) dan checkbox **Sertakan Banten (outlier UT)** pada Scatter Plot untuk memudahkan analisis korelasi tanpa distorsi skala.
 3. **Tooltip & Toggle Legend Persisten:** Seluruh tooltip diformat memakai `Intl.NumberFormat('id-ID')` lengkap dengan satuan, persentase, dan rasio. Klik legend pada Line Chart menyembunyikan/menampilkan seri dan status visibilitasnya dipertahankan (`isDatasetVisible`) saat pengguna mengganti filter.
-4. **Animasi:** Entrance chart (`easeOutQuart`, 900 ms), animasi count-up KPI berbasis `requestAnimationFrame` (`easeOutCubic`, 1200 ms, menghormati pengaturan sistem `prefers-reduced-motion`), serta animasi CSS `@keyframes fadeUp` bertahap per kartu (jeda 60 ms).
+4. **Animasi:** Entrance chart (`easeOutQuart`, 850 ms), tombol **Putar 2018–2025** untuk memutar animasi perubahan data antar tahun secara otomatis, animasi count-up KPI berbasis `requestAnimationFrame` (`easeOutCubic`, 1200 ms, menghormati `prefers-reduced-motion`), serta CSS `@keyframes fadeUp` bertahap per elemen.
 
 ---
 
