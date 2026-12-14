@@ -23,19 +23,33 @@
       border: isDark ? '#3f3f46' : '#d4d4d8',
       surface: isDark ? '#18181b' : '#ffffff',
       text: isDark ? '#e4e4e7' : '#27272a',
-      muted: isDark ? '#a1a1aa' : '#71717a',
+      muted: isDark ? '#9aa3b2' : '#5c6370',
+      bantenOutlier: isDark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(100, 116, 139, 0.45)',
       tooltipBg: isDark ? '#09090b' : '#18181b',
     };
   }
 
-  const REGION_COLORS = {
-    Jawa: '#2563eb',
-    Sumatera: '#10b981',
-    Sulawesi: '#f59e0b',
-    Kalimantan: '#8b5cf6',
-    'Bali & Nusa Tenggara': '#06b6d4',
-    'Maluku & Papua': '#ec4899',
-  };
+  // Palet wilayah scatter: menghindari biru (PTN) dan oranye/amber (PTS) agar tidak rancu
+  function getRegionColors() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return isDark
+      ? {
+          Jawa: '#a78bfa',
+          Sumatera: '#34d399',
+          Sulawesi: '#f472b6',
+          Kalimantan: '#facc15',
+          'Bali & Nusa Tenggara': '#2dd4bf',
+          'Maluku & Papua': '#fb7185',
+        }
+      : {
+          Jawa: '#7c3aed',
+          Sumatera: '#059669',
+          Sulawesi: '#db2777',
+          Kalimantan: '#eab308',
+          'Bali & Nusa Tenggara': '#0d9488',
+          'Maluku & Papua': '#e11d48',
+        };
+  }
 
   const REGION_ORDER = [
     'Jawa',
@@ -91,7 +105,7 @@
     region: 'ALL',
     highlightProvince: 'NONE', // 'NONE' = agregat Nasional/Wilayah; nama provinsi = filter fokus provinsi
     barMode: 'top12',
-    includeBantenInScatter: true,
+    includeBantenInScatter: false, // Default mati agar 37 provinsi lain terbaca jelas tanpa tertumpuk
     tableSearch: '',
     tableSortBy: 'mhs', // 'province' | 'region' | 'pt' | 'dosen' | 'mhs' | 'rasio'
     tableSortDir: 'desc',
@@ -526,6 +540,7 @@
 
     renderYearPills();
     populateHighlightDropdown();
+    dom.includeBantenToggle.checked = state.includeBantenInScatter;
 
     const dateStr = formatDateId(DATASET.meta.fetchedAt);
     dom.sidebarDataStamp.textContent = `${DATASET.meta.totalProvinceRows + DATASET.meta.totalNationalRows} baris · Diunduh ${dateStr}`;
@@ -667,12 +682,19 @@
 
     const baseColor =
       state.status === 'negeri' ? c.ptn : state.status === 'swasta' ? c.pts : c.barDefault;
+    const isBantenOutlierView = state.indicator === 'mhs' && state.status !== 'swasta';
 
-    const labels = displayed.map((r) => `#${rankMap.get(r.province)}  ${r.province}`);
+    const labels = displayed.map((r) => {
+      const rank = rankMap.get(r.province);
+      const utSuffix = isBantenOutlierView && r.province === 'Banten' ? ' (incl. UT)' : '';
+      return `#${rank}  ${r.province}${utSuffix}`;
+    });
     const values = displayed.map((r) => r[field]);
-    const bgColors = displayed.map((r) =>
-      r.province === state.highlightProvince ? c.highlight : baseColor
-    );
+    const bgColors = displayed.map((r) => {
+      if (r.province === state.highlightProvince) return c.highlight;
+      if (isBantenOutlierView && r.province === 'Banten') return c.bantenOutlier;
+      return baseColor;
+    });
 
     const indMeta = INDICATOR_META[state.indicator];
     const stMeta = STATUS_META[state.status];
@@ -688,10 +710,14 @@
       dom.barChartTitle.textContent = `Data ${indMeta.label} (${stMeta.short}) belum tersedia untuk filter ini`;
     }
 
+    const hasBantenBar = isBantenOutlierView && displayed.some((r) => r.province === 'Banten');
+    const bantenNote = hasBantenBar
+      ? ' Batang abu menandai outlier Banten (incl. Universitas Terbuka).'
+      : '';
     dom.barChartSubtitle.textContent =
       displayed.length < rows.length
-        ? `Menampilkan ${displayed.length} dari ${rows.length} provinsi (${state.region === 'ALL' ? 'Nasional' : state.region}). Klik batang untuk menyorot provinsi.`
-        : `Menampilkan seluruh ${displayed.length} provinsi (${state.region === 'ALL' ? 'Nasional' : state.region}). Klik batang untuk menyorot provinsi.`;
+        ? `Menampilkan ${displayed.length} dari ${rows.length} provinsi (${state.region === 'ALL' ? 'Nasional' : state.region}).${bantenNote} Klik batang untuk memfilter provinsi.`
+        : `Menampilkan seluruh ${displayed.length} provinsi (${state.region === 'ALL' ? 'Nasional' : state.region}).${bantenNote} Klik batang untuk memfilter provinsi.`;
 
     return { labels, values, bgColors, indMeta };
   }
@@ -770,6 +796,7 @@
 
   function getScatterChartData() {
     const c = getThemeColors();
+    const regionColors = getRegionColors();
     const dosenField = getFieldKey('dosen', state.status);
     const mhsField = getFieldKey('mhs', state.status);
 
@@ -804,7 +831,7 @@
         datasets.push({
           label: reg,
           data: pts,
-          backgroundColor: REGION_COLORS[reg] || c.total,
+          backgroundColor: regionColors[reg] || c.total,
           borderColor: c.surface,
           borderWidth: 1.5,
           pointRadius: 6,
@@ -981,7 +1008,7 @@
           activeYear: state.year,
           legend: {
             position: 'bottom',
-            labels: { color: c.text, usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
+            labels: { color: c.text, usePointStyle: true, pointStyleWidth: 8, boxHeight: 6, padding: 10, font: { weight: '500', size: 11 } },
           },
           tooltip: {
             backgroundColor: c.tooltipBg,
@@ -1049,7 +1076,7 @@
           centerInfo: { topLabel: dInit.indMeta.label, mainValue: formatCompact(dInit.total) },
           legend: {
             position: 'bottom',
-            labels: { color: c.text, usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
+            labels: { color: c.text, usePointStyle: true, pointStyleWidth: 8, boxHeight: 6, padding: 10, font: { weight: '500', size: 11 } },
           },
           tooltip: {
             backgroundColor: c.tooltipBg,
@@ -1090,7 +1117,7 @@
           avgRatioLine: { ratio: sInit.avgRatio },
           legend: {
             position: 'bottom',
-            labels: { color: c.text, usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
+            labels: { color: c.text, usePointStyle: true, pointStyleWidth: 8, boxHeight: 6, padding: 10, font: { weight: '500', size: 11 } },
           },
           tooltip: {
             backgroundColor: c.tooltipBg,
@@ -1275,6 +1302,23 @@
   // =========================================================================
   // 10. Ringkasan Insight Otomatis Berbasis Data Nyata
   // =========================================================================
+  function renderInsightCards(cards) {
+    dom.insightList.innerHTML = cards
+      .map(
+        (card, i) => `
+          <li>
+            <div class="ins-head">
+              <span class="ins-num">0${i + 1}</span>
+              <span class="ins-label">${card.label}</span>
+            </div>
+            <div class="ins-kpi">${card.kpi}</div>
+            <p class="ins-body">${card.body}</p>
+          </li>
+        `
+      )
+      .join('');
+  }
+
   function updateInsights() {
     const field = getFieldKey(state.indicator, state.status);
     const indMeta = INDICATOR_META[state.indicator];
@@ -1288,9 +1332,9 @@
       .filter((r) => typeof r[field] === 'number')
       .sort((a, b) => b[field] - a[field]);
 
-    const insights = [];
+    const cards = [];
 
-    // Jika Fokus Provinsi aktif, tampilkan 4 insight khusus yang berpusat pada provinsi tersebut
+    // Mode Fokus Provinsi
     if (state.highlightProvince !== 'NONE') {
       const provRow = getProvinceRows(state.year, 'ALL').find(
         (r) => r.province === state.highlightProvince
@@ -1304,33 +1348,41 @@
         const natRank = allNatSorted.findIndex((r) => r.province === provRow.province) + 1;
         const val = provRow[field];
         const shareNat = val !== null && natAgg[field] > 0 ? (val / natAgg[field]) * 100 : null;
-        insights.push(
-          `<strong>Posisi Nasional ${provRow.province} (${state.year}):</strong> Mencatat <strong>${val !== null ? nfInt.format(val) + ' ' + indMeta.unit : 'data belum tersedia'}</strong>${natRank > 0 ? ` (peringkat <strong>#${natRank}</strong> dari ${allNatSorted.length} provinsi, kontribusi <strong>${nfDec1.format(shareNat)}%</strong> nasional)` : ''}.`
-        );
+        cards.push({
+          label: `Posisi Nasional ${provRow.province} (${state.year})`,
+          kpi: natRank > 0 ? `#${natRank} Nasional` : 'Belum Tersedia',
+          body:
+            val !== null
+              ? `Mencatat <strong>${nfInt.format(val)} ${indMeta.unit}</strong>, atau <strong>${nfDec1.format(shareNat)}%</strong> dari total ${indMeta.label.toLowerCase()} ${stMeta.short} di Indonesia.`
+              : `Data ${indMeta.label.toLowerCase()} ${stMeta.short} untuk ${provRow.province} belum tercatat di BPS pada tahun ${state.year}.`,
+        });
 
         const ptnV = provRow[`${state.indicator}_negeri`] || 0;
         const ptsV = provRow[`${state.indicator}_swasta`] || 0;
         const totV = ptnV + ptsV;
         const ptnP = totV > 0 ? (ptnV / totV) * 100 : 0;
         const ptsP = totV > 0 ? (ptsV / totV) * 100 : 0;
-        insights.push(
-          `<strong>Komposisi PTN vs PTS di ${provRow.province}:</strong> PTN menyumbang <strong>${nfInt.format(ptnV)} ${indMeta.unit} (${nfDec1.format(ptnP)}%)</strong>, sedangkan PTS menyumbang <strong>${nfInt.format(ptsV)} ${indMeta.unit} (${nfDec1.format(ptsP)}%)</strong>.`
-        );
+        cards.push({
+          label: `Dominasi PTN vs PTS (${provRow.province})`,
+          kpi: ptsP >= ptnP ? `${nfDec1.format(ptsP)}% PTS` : `${nfDec1.format(ptnP)}% PTN`,
+          body: `PTN menyumbang <strong>${nfInt.format(ptnV)} ${indMeta.unit}</strong> (${nfDec1.format(ptnP)}%) dan PTS <strong>${nfInt.format(ptsV)} ${indMeta.unit}</strong> (${nfDec1.format(ptsP)}%).`,
+        });
 
         const natRatio = natAgg.rasio_mhs_dosen;
         const provRatio = provRow.rasio_mhs_dosen;
         const ratioCompare =
           provRatio && natRatio
             ? provRatio > natRatio
-              ? `lebih tinggi dari rerata nasional (${nfDec1.format(natRatio)})`
+              ? `di atas rerata nasional (${nfDec1.format(natRatio)})`
               : `lebih ringan dari rerata nasional (${nfDec1.format(natRatio)})`
-            : '';
-        insights.push(
-          `<strong>Kapasitas Dosen &amp; Kampus:</strong> Terdapat <strong>${nfInt.format(provRow.pt_total || 0)} perguruan tinggi</strong> dan <strong>${nfInt.format(provRow.dosen_total || 0)} dosen</strong> dengan rasio <strong>${provRatio ? nfDec1.format(provRatio) + ' mhs/dosen' : '—'}</strong>${ratioCompare ? ` — ${ratioCompare}` : ''}.`
-        );
+            : 'belum dapat dibandingkan';
+        cards.push({
+          label: 'Kapasitas Dosen & Kampus',
+          kpi: provRatio ? `${nfDec1.format(provRatio)} : 1` : '—',
+          body: `Rasio mahasiswa per dosen ${ratioCompare}, ditopang <strong>${nfInt.format(provRow.dosen_total || 0)} dosen</strong> di <strong>${nfInt.format(provRow.pt_total || 0)} kampus</strong>.`,
+        });
       }
 
-      // Hitung tren provinsi dari tahun awal tersedia hingga 2025
       const provYears = DATASET.meta.years
         .map((y) => ({ y, row: getAggregateForYear(y, state.region, state.highlightProvince) }))
         .filter((x) => typeof x.row[`${state.indicator}_total`] === 'number' && x.row[`${state.indicator}_total`] > 0);
@@ -1340,12 +1392,14 @@
         const v0 = first.row[`${state.indicator}_total`];
         const v1 = last.row[`${state.indicator}_total`];
         const pct = ((v1 - v0) / v0) * 100;
-        insights.push(
-          `<strong>Pertumbuhan ${state.highlightProvince} (${first.y}–${last.y}):</strong> Total ${indMeta.label.toLowerCase()} berubah <strong>${pct >= 0 ? '+' : ''}${nfDec1.format(pct)}%</strong> (${nfInt.format(v0)} &rarr; ${nfInt.format(v1)} ${indMeta.unit}).`
-        );
+        cards.push({
+          label: `Pertumbuhan ${first.y}–${last.y}`,
+          kpi: `${pct >= 0 ? '+' : ''}${nfDec1.format(pct)}%`,
+          body: `Total ${indMeta.label.toLowerCase()} di <strong>${state.highlightProvince}</strong> bergerak dari <strong>${nfInt.format(v0)}</strong> menjadi <strong>${nfInt.format(v1)} ${indMeta.unit}</strong>.`,
+        });
       }
 
-      dom.insightList.innerHTML = insights.map((text) => `<li>${text}</li>`).join('');
+      renderInsightCards(cards);
       return;
     }
 
@@ -1359,13 +1413,15 @@
       const low = rows[rows.length - 1];
       const totalScope = aggNow[field] || rows.reduce((s, r) => s + r[field], 0);
       const topShare = totalScope > 0 ? (top[field] / totalScope) * 100 : 0;
-      const bantenHint =
+      const bantenDetail =
         top.province === 'Banten' && state.indicator === 'mhs' && state.status !== 'swasta'
-          ? ' (dipengaruhi domisili pusat Universitas Terbuka)'
+          ? `, mencakup mahasiswa Universitas Terbuka`
           : '';
-      insights.push(
-        `<strong>Tertinggi &amp; Terendah (${state.year}):</strong> <strong>${top.province}</strong> memimpin dengan <strong>${nfInt.format(top[field])} ${indMeta.unit}</strong> (${nfDec1.format(topShare)}% dari ${regionLabel})${bantenHint}, sedangkan terendah adalah <strong>${low.province}</strong> sebanyak <strong>${nfInt.format(low[field])} ${indMeta.unit}</strong>.`
-      );
+      cards.push({
+        label: `Tertinggi & Terendah (${state.year})`,
+        kpi: `${top.province} · ${nfDec1.format(topShare)}%`,
+        body: `Memimpin dengan <strong>${nfInt.format(top[field])} ${indMeta.unit}</strong>${bantenDetail}. Terendah di <strong>${low.province}</strong> sebanyak <strong>${nfInt.format(low[field])} ${indMeta.unit}</strong>.`,
+      });
     }
 
     if (state.region === 'ALL') {
@@ -1375,9 +1431,11 @@
       );
       const natTotal = aggNow[field] || 0;
       const jawaPct = natTotal > 0 ? (jawaTotal / natTotal) * 100 : 0;
-      insights.push(
-        `<strong>Konsentrasi Pulau Jawa:</strong> Sebanyak <strong>${nfDec1.format(jawaPct)}%</strong> (${nfInt.format(jawaTotal)} ${indMeta.unit}) dari total ${indMeta.label.toLowerCase()} ${stMeta.short} nasional tahun ${state.year} berada di 6 provinsi Pulau Jawa.`
-      );
+      cards.push({
+        label: `Konsentrasi Pulau Jawa (${state.year})`,
+        kpi: `${nfDec1.format(jawaPct)}%`,
+        body: `Sebanyak <strong>${nfInt.format(jawaTotal)} ${indMeta.unit}</strong> dari total ${indMeta.label.toLowerCase()} ${stMeta.short} nasional terpusat di 6 provinsi Pulau Jawa.`,
+      });
     }
 
     const ptnStart = agg2018[`${state.indicator}_negeri`];
@@ -1386,22 +1444,28 @@
     const ptsEnd = agg2025[`${state.indicator}_swasta`];
     const ptnGrowth = ptnStart > 0 ? ((ptnEnd - ptnStart) / ptnStart) * 100 : 0;
     const ptsGrowth = ptsStart > 0 ? ((ptsEnd - ptsStart) / ptsStart) * 100 : 0;
-    insights.push(
-      `<strong>Pergeseran 2018–2025 (${regionLabel}):</strong> ${indMeta.label} PTN berubah <strong>${ptnGrowth >= 0 ? '+' : ''}${nfDec1.format(ptnGrowth)}%</strong> (${nfInt.format(ptnStart)} &rarr; ${nfInt.format(ptnEnd)}), sedangkan PTS berubah <strong>${ptsGrowth >= 0 ? '+' : ''}${nfDec1.format(ptsGrowth)}%</strong> (${nfInt.format(ptsStart)} &rarr; ${nfInt.format(ptsEnd)}).`
-    );
+    cards.push({
+      label: `Pergeseran PTN 2018–2025 (${regionLabel})`,
+      kpi: `${ptnGrowth >= 0 ? '+' : ''}${nfDec1.format(ptnGrowth)}% PTN`,
+      body: `PTN bergerak dari <strong>${nfInt.format(ptnStart)}</strong> ke <strong>${nfInt.format(ptnEnd)}</strong>, sementara PTS berubah <strong>${ptsGrowth >= 0 ? '+' : ''}${nfDec1.format(ptsGrowth)}%</strong> (${nfInt.format(ptsStart)} &rarr; ${nfInt.format(ptsEnd)}).`,
+    });
 
     const nullPtnProvs = getProvinceRows(state.year, state.region).filter((r) => r.pt_negeri === null);
     if (nullPtnProvs.length > 0) {
-      insights.push(
-        `<strong>Provinsi Pemekaran Baru:</strong> Pada ${state.year}, <strong>${nullPtnProvs.length} provinsi</strong> (${nullPtnProvs.map((r) => r.province).join(', ')}) belum tercatat memiliki PTN di bawah Kemendiktisaintek sehingga akses kuliah ditopang PTS.`
-      );
+      cards.push({
+        label: `Provinsi Pemekaran Baru (${state.year})`,
+        kpi: `${nullPtnProvs.length} Provinsi`,
+        body: `<strong>${nullPtnProvs.map((r) => r.province).join(', ')}</strong> belum tercatat memiliki PTN di bawah Kemendiktisaintek sehingga akses kuliah ditopang PTS.`,
+      });
     } else {
-      insights.push(
-        `<strong>Tips Eksplorasi:</strong> Pilih salah satu provinsi pada dropdown <strong>Fokus Provinsi</strong> atau klik langsung batang/titik/baris provinsi untuk memfilter KPI, tren 2018–2025, dan proporsi PTN vs PTS khusus provinsi tersebut.`
-      );
+      cards.push({
+        label: 'Tips Eksplorasi Interaktif',
+        kpi: '38 Provinsi',
+        body: `Pilih provinsi di dropdown <strong>Fokus Provinsi</strong> atau klik batang, titik scatter, maupun baris tabel untuk memfilter KPI, tren, dan komposisi PTN/PTS secara otomatis.`,
+      });
     }
 
-    dom.insightList.innerHTML = insights.map((text) => `<li>${text}</li>`).join('');
+    renderInsightCards(cards);
   }
 
   // =========================================================================
@@ -1415,6 +1479,44 @@
   function closeSidebar() {
     dom.sidebar.classList.remove('is-open');
     dom.sidebarBackdrop.hidden = true;
+  }
+
+  function initScrollSpy() {
+    const navLinks = [...document.querySelectorAll('.sidebar .nav-item[href^="#"]')];
+    if (!navLinks.length || typeof IntersectionObserver === 'undefined') return;
+
+    const setActive = (id) => {
+      navLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActive(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-28% 0px -60% 0px' }
+    );
+
+    navLinks.forEach((link) => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) observer.observe(target);
+    });
+
+    // Pastikan item terakhir ("Sumber Data BPS") ikut aktif saat mencapai dasar halaman
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+          setActive('sumber');
+        }
+      },
+      { passive: true }
+    );
   }
 
   function refreshAll(isInitial = false) {
@@ -1557,14 +1659,14 @@
       state.region = 'ALL';
       state.highlightProvince = 'NONE';
       state.barMode = 'top12';
-      state.includeBantenInScatter = true;
+      state.includeBantenInScatter = false;
       state.tableSearch = '';
 
       syncYearUI();
       dom.indicatorSelect.value = 'mhs';
       dom.statusSelect.value = 'total';
       dom.regionSelect.value = 'ALL';
-      dom.includeBantenToggle.checked = true;
+      dom.includeBantenToggle.checked = false;
       dom.tableSearchInput.value = '';
       dom.barModeTop.classList.add('is-active');
       dom.barModeTop.setAttribute('aria-pressed', 'true');
@@ -1582,6 +1684,7 @@
   initControlsAndMeta();
   buildCharts();
   bindEvents();
+  initScrollSpy();
   updateKPIs(true);
   updateTable();
   updateInsights();
