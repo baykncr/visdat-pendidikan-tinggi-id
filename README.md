@@ -18,8 +18,8 @@
 6. **Kartu Insight Otomatis:** Ringkasan 3–4 temuan berbasis angka nyata yang ikut diperbarui setiap filter diubah.
 
 ### Fitur Interaktif & Animasi
-- **Interaktivitas:** Tooltip hover format angka `id-ID`, tombol pemilih tahun 2018–2025, 4 filter dropdown (Indikator, Status PTN/PTS/Total, Wilayah/Pulau, Sorot Provinsi), klik langsung batang/titik provinsi di chart untuk menyorot, tombol Top 12 / Semua Provinsi, toggle outlier Banten, tombol Reset, serta toggle legend Chart.js (mempertahankan status visibilitas saat filter berubah).
-- **Animasi:** Tombol **Putar 2018–2025** (animasi transisi otomatis lintas tahun), entrance Chart.js (`easeOutQuart`, 850 ms), count-up angka KPI (`requestAnimationFrame`, 1200 ms, menghormati `prefers-reduced-motion`), dan CSS fade-in bertahap (`@keyframes fadeUp`).
+- **Interaktivitas:** Layout admin dashboard bergaya **Laravel Filament** (sidebar navigasi responsif, tombol **Dark / Light Mode**, dan **Tabel Data Provinsi** dengan *search*, *sorting* kolom, klik baris sorot provinsi, & **Unduh CSV**), tooltip hover format `id-ID`, tombol tahun 2018–2025, 4 filter dropdown (Indikator, Status PTN/PTS/Total, Wilayah/Pulau, Sorot Provinsi), klik langsung batang/titik provinsi di grafik, toggle outlier Banten, serta toggle legend Chart.js persisten.
+- **Animasi:** Tombol **Putar 2018–2025** (animasi transisi lintas tahun otomatis), entrance Chart.js (`easeOutQuart`, 850 ms), count-up angka KPI (`requestAnimationFrame`, 1200 ms, menghormati `prefers-reduced-motion`), dan CSS fade-in bertahap (`@keyframes fadeUp`).
 
 ---
 

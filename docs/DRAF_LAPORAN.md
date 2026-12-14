@@ -59,7 +59,7 @@ Terdapat dua catatan penting kualitas data BPS yang kami tangani secara transpar
 
 > `TODO: Sisipkan screenshot utuh dashboard dari URL Vercel publik di sini (Gambar 1).`
 
-Dashboard mengusung gaya editorial data journalism (*warm paper & ink*) dengan palet warna konsisten yang ramah buta warna: **Biru Prusia (`#1b4965`)** untuk PTN, **Terracotta (`#c86d2d`)** untuk PTS, **Charcoal (`#2c2b28`)** untuk Total, dan **Vermilion (`#c81e3a`)** untuk provinsi sorotan (default: Jawa Barat).
+Dashboard mengusung gaya antarmuka admin analitik modern (*Laravel Filament / Pulse* — basis netral *zinc* dengan dukungan **Mode Terang & Gelap**) serta palet warna grafik yang konsisten dan ramah buta warna: **Biru (`#2563eb`)** untuk PTN, **Amber (`#d97706`)** untuk PTS, **Zinc (`#52525b`)** untuk Total, dan **Merah-Oranye (`#f53003`)** untuk provinsi sorotan (default: Jawa Barat). Selain 4 grafik utama, dashboard juga menyediakan **Tabel Data Provinsi interaktif** (pencarian, pengurutan kolom, klik baris sorot provinsi, dan ekspor CSV).
 
 ### 3.1 Chart 1 — Bar Chart Horizontal (Peringkat Antar Provinsi)
 > `TODO: Sisipkan screenshot Chart 1 (Bar Chart 2025) di sini.`

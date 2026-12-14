@@ -1,33 +1,40 @@
 /**
- * Peta Akses Pendidikan Tinggi di Indonesia (BPS 2018–2025)
- * Dashboard interaktif & animatif berbasis Chart.js (tanpa build step).
+ * EduStat ID — Dashboard Akses Pendidikan Tinggi Indonesia (BPS 2018–2025)
+ * Gaya UI Laravel Filament / Pulse (Sidebar, Light/Dark Theme, Tabel Sort & Search,
+ * 4 Chart.js interaktif + animasi count-up & putar tren 2018–2025).
  */
 
 (function () {
   'use strict';
 
   // =========================================================================
-  // 1. Konfigurasi Palet Editorial (Ramah Buta Warna) & Formatter Angka
+  // 1. Konfigurasi Warna Dinamis (Light & Dark) & Formatter Angka id-ID
   // =========================================================================
-  const COLORS = {
-    ptn: '#1b4965',       // Biru Prusia — PTN (Negeri)
-    pts: '#c86d2d',       // Terracotta — PTS (Swasta)
-    total: '#2c2b28',     // Charcoal — Total
-    barDefault: '#2c5d7c',
-    highlight: '#c81e3a', // Vermilion — Provinsi sorotan
-    grid: '#ebe6dc',
-    text: '#2c2b28',
-    muted: '#6e6a62',
-  };
+  function getThemeColors() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return {
+      isDark,
+      ptn: isDark ? '#3b82f6' : '#2563eb',
+      pts: isDark ? '#f59e0b' : '#d97706',
+      total: isDark ? '#a1a1aa' : '#52525b',
+      barDefault: isDark ? '#3b82f6' : '#2563eb',
+      highlight: isDark ? '#ff4433' : '#f53003',
+      grid: isDark ? '#27272a' : '#ececef',
+      border: isDark ? '#3f3f46' : '#d4d4d8',
+      surface: isDark ? '#18181b' : '#ffffff',
+      text: isDark ? '#e4e4e7' : '#27272a',
+      muted: isDark ? '#a1a1aa' : '#71717a',
+      tooltipBg: isDark ? '#09090b' : '#18181b',
+    };
+  }
 
-  // Warna kategorikal 6 wilayah/pulau yang mudah dibedakan pada Scatter Plot
   const REGION_COLORS = {
-    Jawa: '#1b4965',
-    Sumatera: '#2a7b6f',
-    Sulawesi: '#c86d2d',
-    Kalimantan: '#6d4c9c',
-    'Bali & Nusa Tenggara': '#2e7d9b',
-    'Maluku & Papua': '#a64d3a',
+    Jawa: '#2563eb',
+    Sumatera: '#10b981',
+    Sulawesi: '#f59e0b',
+    Kalimantan: '#8b5cf6',
+    'Bali & Nusa Tenggara': '#06b6d4',
+    'Maluku & Papua': '#ec4899',
   };
 
   const REGION_ORDER = [
@@ -85,18 +92,30 @@
     highlightProvince: 'Jawa Barat',
     barMode: 'top12',
     includeBantenInScatter: true,
+    tableSearch: '',
+    tableSortBy: 'mhs', // 'province' | 'region' | 'pt' | 'dosen' | 'mhs' | 'rasio'
+    tableSortDir: 'desc',
     isPlaying: false,
     playTimerId: null,
   };
 
   const charts = { bar: null, line: null, doughnut: null, scatter: null };
   const kpiCurrentValues = { mhs: 0, dosen: 0, pt: 0, rasio: 0 };
-
-  // Menyimpan daftar provinsi aktif di Bar Chart agar klik batang langsung menyorot provinsi
   let currentBarRows = [];
+  let currentTableRows = [];
 
   const dom = {
-    dataStatusText: document.getElementById('dataStatusText'),
+    sidebar: document.getElementById('sidebar'),
+    sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+    openSidebarBtn: document.getElementById('openSidebarBtn'),
+    closeSidebarBtn: document.getElementById('closeSidebarBtn'),
+    sidebarDataStamp: document.getElementById('sidebarDataStamp'),
+    navRowBadge: document.getElementById('navRowBadge'),
+    topbarYearPill: document.getElementById('topbarYearPill'),
+    themeToggleBtn: document.getElementById('themeToggleBtn'),
+    iconSun: document.getElementById('iconSun'),
+    iconMoon: document.getElementById('iconMoon'),
+
     yearSelect: document.getElementById('yearSelect'),
     yearPills: document.getElementById('yearPills'),
     playTimelineBtn: document.getElementById('playTimelineBtn'),
@@ -135,6 +154,11 @@
     scatterChartTitle: document.getElementById('scatterChartTitle'),
     scatterChartSubtitle: document.getElementById('scatterChartSubtitle'),
 
+    tableSearchInput: document.getElementById('tableSearchInput'),
+    exportCsvBtn: document.getElementById('exportCsvBtn'),
+    provinceTableBody: document.getElementById('provinceTableBody'),
+    tableFooterInfo: document.getElementById('tableFooterInfo'),
+
     insightContextPill: document.getElementById('insightContextPill'),
     insightList: document.getElementById('insightList'),
     footerMetaStats: document.getElementById('footerMetaStats'),
@@ -143,11 +167,11 @@
   };
 
   // =========================================================================
-  // 3. Validasi & Pengolahan Data Resmi BPS
+  // 3. Validasi & Helper Pengolahan Data Resmi BPS
   // =========================================================================
   const DATASET = window.BPS_DATA;
   if (!DATASET || !Array.isArray(DATASET.rows) || !Array.isArray(DATASET.national)) {
-    dom.dataStatusText.textContent = 'Gagal memuat data/bps-data.js';
+    dom.sidebarDataStamp.textContent = 'Gagal memuat data/bps-data.js';
     return;
   }
 
@@ -193,15 +217,77 @@
   }
 
   // =========================================================================
-  // 4. Animasi Count-Up KPI (requestAnimationFrame + prefers-reduced-motion)
+  // 4. Manajemen Tema Light / Dark (Filament Style)
+  // =========================================================================
+  function applyTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    dom.iconSun.hidden = t !== 'dark';
+    dom.iconMoon.hidden = t === 'dark';
+    try {
+      localStorage.setItem('edustat-theme', t);
+    } catch (_e) {
+      // Abaikan jika storage dibatasi (misal mode privat / file://)
+    }
+    if (charts.bar) {
+      applyChartThemeColors();
+      updateCharts();
+    }
+  }
+
+  function initTheme() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem('edustat-theme');
+    } catch (_e) {
+      saved = null;
+    }
+    applyTheme(saved || 'light');
+  }
+
+  function applyChartThemeColors() {
+    const c = getThemeColors();
+    Chart.defaults.color = c.text;
+
+    const updateScales = (chart) => {
+      if (!chart?.options?.scales) return;
+      for (const axis of Object.values(chart.options.scales)) {
+        if (axis.grid && axis.grid.display !== false) axis.grid.color = c.grid;
+        if (axis.border) axis.border.color = c.border;
+        if (axis.ticks) axis.ticks.color = c.muted;
+        if (axis.title) axis.title.color = c.text;
+      }
+      if (chart.options.plugins?.tooltip) {
+        chart.options.plugins.tooltip.backgroundColor = c.tooltipBg;
+      }
+      if (chart.options.plugins?.legend?.labels) {
+        chart.options.plugins.legend.labels.color = c.text;
+      }
+    };
+
+    [charts.bar, charts.line, charts.doughnut, charts.scatter].forEach(updateScales);
+    if (charts.line) {
+      charts.line.data.datasets[0].borderColor = c.total;
+      charts.line.data.datasets[0].backgroundColor = c.total;
+      charts.line.data.datasets[1].borderColor = c.ptn;
+      charts.line.data.datasets[1].backgroundColor = c.ptn;
+      charts.line.data.datasets[2].borderColor = c.pts;
+      charts.line.data.datasets[2].backgroundColor = c.pts;
+    }
+    if (charts.doughnut) {
+      charts.doughnut.data.datasets[0].backgroundColor = [c.ptn, c.pts];
+      charts.doughnut.data.datasets[0].borderColor = c.surface;
+    }
+  }
+
+  // =========================================================================
+  // 5. Animasi Count-Up KPI (requestAnimationFrame + prefers-reduced-motion)
   // =========================================================================
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const activeAnimations = new Map();
 
   function animateValue(el, key, targetValue, formatter, duration = 1200) {
-    if (activeAnimations.has(key)) {
-      cancelAnimationFrame(activeAnimations.get(key));
-    }
+    if (activeAnimations.has(key)) cancelAnimationFrame(activeAnimations.get(key));
 
     const startValue = kpiCurrentValues[key] || 0;
     if (prefersReducedMotion || targetValue === null || targetValue === undefined) {
@@ -214,7 +300,6 @@
     function step(now) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // Easing easeOutCubic agar melambat lembut di angka akhir
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = startValue + (targetValue - startValue) * eased;
       el.textContent = formatter(current);
@@ -227,7 +312,6 @@
         activeAnimations.delete(key);
       }
     }
-
     activeAnimations.set(key, requestAnimationFrame(step));
   }
 
@@ -237,12 +321,13 @@
     }
     const diffPct = ((curr - prev) / prev) * 100;
     const sign = diffPct >= 0 ? '+' : '';
+    const arrow = diffPct >= 0 ? '&#8599;' : '&#8600;';
     const cls = diffPct >= 0 ? 'delta-up' : 'delta-down';
-    return `<span class="${cls}">${sign}${nfDec1.format(diffPct)}%</span> vs ${prevYear}`;
+    return `<span class="${cls}">${arrow} ${sign}${nfDec1.format(diffPct)}%</span> vs ${prevYear}`;
   }
 
   // =========================================================================
-  // 5. Plugin Ringan Chart.js (Teks Tengah Donat, Garis Rasio & Penanda Tahun)
+  // 6. Plugin Ringan Chart.js (Teks Tengah Donat, Penanda Tahun, Garis Rasio)
   // =========================================================================
   const doughnutCenterPlugin = {
     id: 'doughnutCenterText',
@@ -250,6 +335,7 @@
       const { ctx, chartArea } = chart;
       if (!chartArea || !chart.config.options.plugins?.centerInfo) return;
       const info = chart.config.options.plugins.centerInfo;
+      const c = getThemeColors();
       const cx = (chartArea.left + chartArea.right) / 2;
       const cy = (chartArea.top + chartArea.bottom) / 2;
 
@@ -257,18 +343,17 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      ctx.font = '600 11px "IBM Plex Mono", monospace';
-      ctx.fillStyle = COLORS.muted;
-      ctx.fillText((info.topLabel || '').toUpperCase(), cx, cy - 12);
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = c.muted;
+      ctx.fillText((info.topLabel || '').toUpperCase(), cx, cy - 11);
 
-      ctx.font = '600 22px "Newsreader", Georgia, serif';
-      ctx.fillStyle = COLORS.text;
-      ctx.fillText(info.mainValue || '', cx, cy + 11);
+      ctx.font = '700 20px "Instrument Sans", sans-serif';
+      ctx.fillStyle = c.text;
+      ctx.fillText(info.mainValue || '', cx, cy + 10);
       ctx.restore();
     },
   };
 
-  // Garis vertikal halus pada Line Chart untuk menandai tahun yang sedang dipilih
   const lineActiveYearPlugin = {
     id: 'lineActiveYear',
     beforeDatasetsDraw(chart) {
@@ -280,8 +365,10 @@
       if (idx === -1) return;
 
       const xPos = xScale.getPixelForValue(idx);
+      const c = getThemeColors();
       ctx.save();
-      ctx.strokeStyle = 'rgba(200, 30, 58, 0.35)';
+      ctx.strokeStyle = c.highlight;
+      ctx.globalAlpha = 0.45;
       ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -297,15 +384,13 @@
     beforeDatasetsDraw(chart) {
       const cfg = chart.config.options.plugins?.avgRatioLine;
       if (!cfg || !cfg.ratio) return;
-
       const { ctx, chartArea, scales } = chart;
       const xScale = scales.x;
       const yScale = scales.y;
       if (!xScale || !yScale) return;
 
-      const maxX = xScale.max;
-      const maxY = yScale.max;
-      const endX = Math.min(maxX, maxY / cfg.ratio);
+      const c = getThemeColors();
+      const endX = Math.min(xScale.max, yScale.max / cfg.ratio);
       const endY = endX * cfg.ratio;
 
       const x0 = xScale.getPixelForValue(0);
@@ -318,17 +403,19 @@
       ctx.rect(chartArea.left, chartArea.top, chartArea.width, chartArea.height);
       ctx.clip();
 
-      ctx.strokeStyle = 'rgba(74, 71, 65, 0.5)';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = c.muted;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.5;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.lineTo(x1, y1);
       ctx.stroke();
 
+      ctx.globalAlpha = 1;
       ctx.setLineDash([]);
-      ctx.font = '500 11px "IBM Plex Mono", monospace';
-      ctx.fillStyle = '#4a4741';
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = c.muted;
       const label = `Rerata ${nfDec1.format(cfg.ratio)} mhs/dosen`;
       const labelX = Math.min(x1 - 8, chartArea.right - 165);
       const labelY = Math.max(y1 - 8, chartArea.top + 16);
@@ -338,7 +425,7 @@
   };
 
   // =========================================================================
-  // 6. Kontrol Tahun (Pills + Timeline Player) & Metadata
+  // 7. Kontrol Tahun, Timeline Player, & Metadata
   // =========================================================================
   function renderYearPills() {
     const yearsAsc = [...DATASET.meta.years].sort((a, b) => a - b);
@@ -352,8 +439,8 @@
 
   function syncYearUI() {
     dom.yearSelect.value = String(state.year);
-    const buttons = dom.yearPills.querySelectorAll('.year-btn');
-    buttons.forEach((btn) => {
+    dom.topbarYearPill.textContent = String(state.year);
+    dom.yearPills.querySelectorAll('.year-btn').forEach((btn) => {
       const active = Number(btn.dataset.year) === state.year;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
@@ -377,7 +464,6 @@
       stopTimelinePlay();
       return;
     }
-
     const yearsAsc = [...DATASET.meta.years].sort((a, b) => a - b);
     state.isPlaying = true;
     dom.playTimelineBtn.classList.add('is-playing');
@@ -385,7 +471,6 @@
     dom.playBtnIcon.innerHTML = '&#9646;&#9646;';
     dom.playBtnLabel.textContent = 'Jeda';
 
-    // Mulai dari 2018 jika saat ini sudah di tahun terakhir
     let idx = state.year === yearsAsc[yearsAsc.length - 1] ? 0 : yearsAsc.indexOf(state.year);
     const stepYear = () => {
       state.year = yearsAsc[idx];
@@ -393,15 +478,11 @@
       populateHighlightDropdown();
       refreshAll(false);
       idx++;
-      if (idx >= yearsAsc.length) {
-        stopTimelinePlay();
-      }
+      if (idx >= yearsAsc.length) stopTimelinePlay();
     };
 
     stepYear();
-    if (state.isPlaying) {
-      state.playTimerId = setInterval(stepYear, 1250);
-    }
+    if (state.isPlaying) state.playTimerId = setInterval(stepYear, 1250);
   }
 
   function initControlsAndMeta() {
@@ -414,8 +495,8 @@
     populateHighlightDropdown();
 
     const dateStr = formatDateId(DATASET.meta.fetchedAt);
-    dom.dataStatusText.textContent = `BPS (PDDikti) · 2018–2025 · Diunduh ${dateStr}`;
-    dom.footerMetaStats.textContent = `Dataset memuat ${DATASET.meta.totalProvinceRows} baris tingkat provinsi + ${DATASET.meta.totalNationalRows} baris agregat nasional (${DATASET.meta.years[0]}–${DATASET.meta.years[DATASET.meta.years.length - 1]}). Diunduh otomatis dari bps.go.id pada ${dateStr}. Terdapat ${DATASET.meta.rowsWithNull} baris dengan sel PTN kosong pada 3 provinsi pemekaran baru Papua yang dipertahankan apa adanya tanpa imputasi.`;
+    dom.sidebarDataStamp.textContent = `${DATASET.meta.totalProvinceRows + DATASET.meta.totalNationalRows} baris · Diunduh ${dateStr}`;
+    dom.footerMetaStats.textContent = `Total ${DATASET.meta.totalProvinceRows} baris provinsi + ${DATASET.meta.totalNationalRows} baris agregat nasional (${DATASET.meta.years[0]}–${DATASET.meta.years[DATASET.meta.years.length - 1]}). Diunduh otomatis dari bps.go.id pada ${dateStr}. Terdapat ${DATASET.meta.rowsWithNull} baris dengan sel PTN kosong pada 3 provinsi pemekaran baru Papua yang dipertahankan apa adanya.`;
 
     if (DATASET.meta.sourceUrl) {
       dom.footerSourceUrl.href = DATASET.meta.sourceUrl;
@@ -428,29 +509,28 @@
       .map((r) => r.province)
       .sort((a, b) => a.localeCompare(b, 'id'));
 
-    const exists = rows.includes(state.highlightProvince);
-    if (!exists && state.highlightProvince !== 'NONE') {
+    if (!rows.includes(state.highlightProvince) && state.highlightProvince !== 'NONE') {
       state.highlightProvince = 'Jawa Barat';
     }
 
-    const options = [
+    dom.highlightSelect.innerHTML = [
       `<option value="NONE"${state.highlightProvince === 'NONE' ? ' selected' : ''}>Tidak ada sorotan</option>`,
       ...rows.map(
         (p) =>
           `<option value="${p}"${p === state.highlightProvince ? ' selected' : ''}>${p}</option>`
       ),
-    ];
-    dom.highlightSelect.innerHTML = options.join('');
+    ].join('');
   }
 
   // =========================================================================
-  // 7. Pembaruan KPI Strip
+  // 8. Pembaruan KPI, 4 Chart, Tabel Data Filament, & Insight
   // =========================================================================
   function updateKPIs(isInitialLoad) {
     const curr = getAggregateForYear(state.year, state.region);
     const prevYear = state.year - 1;
-    const hasPrev = DATASET.meta.years.includes(prevYear);
-    const prev = hasPrev ? getAggregateForYear(prevYear, state.region) : null;
+    const prev = DATASET.meta.years.includes(prevYear)
+      ? getAggregateForYear(prevYear, state.region)
+      : null;
 
     const mhsField = getFieldKey('mhs', state.status);
     const dosenField = getFieldKey('dosen', state.status);
@@ -491,10 +571,8 @@
         : 'Rata-rata mahasiswa per 1 dosen';
   }
 
-  // =========================================================================
-  // 8. Data Builder & Inisialisasi 4 Chart Chart.js
-  // =========================================================================
   function getBarChartData() {
+    const c = getThemeColors();
     const field = getFieldKey(state.indicator, state.status);
     const rows = getProvinceRows(state.year, state.region)
       .filter((r) => typeof r[field] === 'number')
@@ -518,16 +596,12 @@
     dom.barChartWrap.classList.toggle('is-expanded', state.barMode === 'all' && displayed.length > 16);
 
     const baseColor =
-      state.status === 'negeri'
-        ? COLORS.ptn
-        : state.status === 'swasta'
-        ? COLORS.pts
-        : COLORS.barDefault;
+      state.status === 'negeri' ? c.ptn : state.status === 'swasta' ? c.pts : c.barDefault;
 
     const labels = displayed.map((r) => `#${rankMap.get(r.province)}  ${r.province}`);
     const values = displayed.map((r) => r[field]);
     const bgColors = displayed.map((r) =>
-      r.province === state.highlightProvince ? COLORS.highlight : baseColor
+      r.province === state.highlightProvince ? c.highlight : baseColor
     );
 
     const indMeta = INDICATOR_META[state.indicator];
@@ -538,20 +612,18 @@
 
     if (top1) {
       const hlSnippet =
-        hlRow && hlRow.province !== top1.province
-          ? `; ${hlRow.province} di peringkat #${hlRank}`
-          : '';
-      dom.barChartTitle.textContent = `${top1.province} memimpin ${indMeta.label.toLowerCase()} ${stMeta.short} ${state.year} (${formatCompact(top1[field])})${hlSnippet}`;
+        hlRow && hlRow.province !== top1.province ? ` · ${hlRow.province} #${hlRank}` : '';
+      dom.barChartTitle.textContent = `${top1.province} tertinggi untuk ${indMeta.label} ${stMeta.short} ${state.year} (${formatCompact(top1[field])})${hlSnippet}`;
     } else {
-      dom.barChartTitle.textContent = `Data ${indMeta.label} (${stMeta.short}) belum tersedia untuk irisan ini`;
+      dom.barChartTitle.textContent = `Data ${indMeta.label} (${stMeta.short}) belum tersedia untuk filter ini`;
     }
 
     dom.barChartSubtitle.textContent =
       displayed.length < rows.length
-        ? `Menampilkan ${displayed.length} dari ${rows.length} provinsi (${state.region === 'ALL' ? 'Nasional' : state.region}). Klik batang mana saja untuk menyorot provinsi.`
-        : `Menampilkan seluruh ${displayed.length} provinsi (${state.region === 'ALL' ? 'Nasional' : state.region}). Klik batang mana saja untuk menyorot provinsi.`;
+        ? `Menampilkan ${displayed.length} dari ${rows.length} provinsi (${state.region === 'ALL' ? 'Nasional' : state.region}). Klik batang untuk menyorot provinsi.`
+        : `Menampilkan seluruh ${displayed.length} provinsi (${state.region === 'ALL' ? 'Nasional' : state.region}). Klik batang untuk menyorot provinsi.`;
 
-    return { labels, values, bgColors, displayed, indMeta };
+    return { labels, values, bgColors, indMeta };
   }
 
   function getLineChartData() {
@@ -573,11 +645,11 @@
     const firstVal = seriesTotal[0];
     const lastVal = seriesTotal[seriesTotal.length - 1];
     const pctChange = firstVal > 0 ? ((lastVal - firstVal) / firstVal) * 100 : 0;
-    const dirWord = pctChange >= 0 ? 'tumbuh' : 'menyusut';
-    const regionLabel = state.region === 'ALL' ? 'nasional' : `wilayah ${state.region}`;
+    const dirWord = pctChange >= 0 ? 'naik' : 'turun';
+    const regionLabel = state.region === 'ALL' ? 'Nasional' : state.region;
 
-    dom.lineChartTitle.textContent = `${indMeta.label} ${regionLabel} ${dirWord} ${nfDec1.format(Math.abs(pctChange))}% sepanjang 2018–2025`;
-    dom.lineChartSubtitle.textContent = `Garis vertikal putus-putus menandai tahun terpilih (${state.year}). Klik legend untuk toggle seri.`;
+    dom.lineChartTitle.textContent = `Tren ${indMeta.label} ${regionLabel} (2018–2025): Total ${dirWord} ${nfDec1.format(Math.abs(pctChange))}%`;
+    dom.lineChartSubtitle.textContent = `Garis putus-putus menandai tahun ${state.year}. Klik legend untuk toggle seri.`;
 
     return { years, seriesTotal, seriesPtn, seriesPts, indMeta };
   }
@@ -593,19 +665,19 @@
     const ptnPct = total > 0 ? (ptnVal / total) * 100 : 0;
     const ptsPct = total > 0 ? (ptsVal / total) * 100 : 0;
 
-    const dominant = ptsPct >= ptnPct ? `PTS memegang ${nfDec1.format(ptsPct)}%` : `PTN memegang ${nfDec1.format(ptnPct)}%`;
+    const dominant = ptsPct >= ptnPct ? `PTS unggul ${nfDec1.format(ptsPct)}%` : `PTN unggul ${nfDec1.format(ptnPct)}%`;
     const regionLabel = state.region === 'ALL' ? 'Nasional' : state.region;
-    dom.doughnutChartTitle.textContent = `${dominant} porsi ${indMeta.label.toLowerCase()} pada ${state.year}`;
-    dom.doughnutChartSubtitle.textContent = `Cakupan ${regionLabel} · Total ${nfInt.format(total)} ${indMeta.unit}.`;
+    dom.doughnutChartTitle.textContent = `Proporsi ${indMeta.label} (${state.year}): ${dominant}`;
+    dom.doughnutChartSubtitle.textContent = `${regionLabel} · Total ${nfInt.format(total)} ${indMeta.unit}.`;
 
     dom.doughnutStats.innerHTML = `
-      <div class="share-item share-item--ptn">
-        <span class="share-k">PTN (Negeri)</span>
-        <span class="share-v">${nfInt.format(ptnVal)} <span class="share-p">(${nfDec1.format(ptnPct)}%)</span></span>
+      <div class="bk-item bk-item--ptn">
+        <span class="bk-label">PTN (Negeri)</span>
+        <span class="bk-value">${nfInt.format(ptnVal)} <span class="bk-pct">(${nfDec1.format(ptnPct)}%)</span></span>
       </div>
-      <div class="share-item share-item--pts">
-        <span class="share-k">PTS (Swasta)</span>
-        <span class="share-v">${nfInt.format(ptsVal)} <span class="share-p">(${nfDec1.format(ptsPct)}%)</span></span>
+      <div class="bk-item bk-item--pts">
+        <span class="bk-label">PTS (Swasta)</span>
+        <span class="bk-value">${nfInt.format(ptsVal)} <span class="bk-pct">(${nfDec1.format(ptsPct)}%)</span></span>
       </div>
     `;
 
@@ -613,6 +685,7 @@
   }
 
   function getScatterChartData() {
+    const c = getThemeColors();
     const dosenField = getFieldKey('dosen', state.status);
     const mhsField = getFieldKey('mhs', state.status);
 
@@ -647,8 +720,8 @@
         datasets.push({
           label: reg,
           data: pts,
-          backgroundColor: REGION_COLORS[reg] || COLORS.total,
-          borderColor: '#ffffff',
+          backgroundColor: REGION_COLORS[reg] || c.total,
+          borderColor: c.surface,
           borderWidth: 1.5,
           pointRadius: 6,
           pointHoverRadius: 8.5,
@@ -670,8 +743,8 @@
             ratio: hlRow[mhsField] / hlRow[dosenField],
           },
         ],
-        backgroundColor: COLORS.highlight,
-        borderColor: '#690d1d',
+        backgroundColor: c.highlight,
+        borderColor: c.surface,
         borderWidth: 2,
         pointStyle: 'rectRot',
         pointRadius: 9,
@@ -681,22 +754,24 @@
 
     const stLabel = STATUS_META[state.status].short;
     const outlierNote = state.includeBantenInScatter ? '' : ' (tanpa Banten)';
-    dom.scatterChartTitle.textContent = `Rasio dosen terhadap mahasiswa (${stLabel}, ${state.year})${outlierNote}: rerata ${avgRatio ? nfDec1.format(avgRatio) : '—'} mhs/dosen`;
+    dom.scatterChartTitle.textContent = `Rasio Dosen vs Mahasiswa (${stLabel}, ${state.year})${outlierNote} · Rerata ${avgRatio ? nfDec1.format(avgRatio) : '—'} mhs/dosen`;
 
     return { datasets, avgRatio };
   }
 
-  function selectProvinceByClick(provinceName) {
-    if (!provinceName || provinceName === state.highlightProvince) return;
+  function selectProvince(provinceName) {
+    if (!provinceName) return;
     state.highlightProvince = provinceName;
     dom.highlightSelect.value = provinceName;
     updateCharts();
+    updateTable();
     updateInsights();
   }
 
   function buildCharts() {
-    Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
-    Chart.defaults.color = COLORS.text;
+    const c = getThemeColors();
+    Chart.defaults.font.family = "'Instrument Sans', system-ui, sans-serif";
+    Chart.defaults.color = c.text;
 
     const animConfig = prefersReducedMotion ? false : { duration: 850, easing: 'easeOutQuart' };
 
@@ -711,7 +786,7 @@
             label: barInit.indMeta.fullLabel,
             data: barInit.values,
             backgroundColor: barInit.bgColors,
-            borderRadius: 2,
+            borderRadius: 4,
             maxBarThickness: 24,
           },
         ],
@@ -722,19 +797,17 @@
         maintainAspectRatio: false,
         animation: animConfig,
         onClick(_evt, elements) {
-          if (elements.length > 0) {
-            const clickedRow = currentBarRows[elements[0].index];
-            if (clickedRow) selectProvinceByClick(clickedRow.province);
+          if (elements.length > 0 && currentBarRows[elements[0].index]) {
+            selectProvince(currentBarRows[elements[0].index].province);
           }
         },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#181715',
-            titleFont: { family: "'IBM Plex Sans', sans-serif", weight: '700' },
-            bodyFont: { family: "'IBM Plex Mono', monospace", size: 12 },
+            backgroundColor: c.tooltipBg,
+            bodyFont: { family: "'JetBrains Mono', monospace", size: 12 },
             padding: 10,
-            cornerRadius: 4,
+            cornerRadius: 6,
             callbacks: {
               label(ctx) {
                 const indMeta = INDICATOR_META[state.indicator];
@@ -746,22 +819,24 @@
         scales: {
           x: {
             beginAtZero: true,
-            grid: { color: COLORS.grid },
-            border: { color: '#cfc8bc' },
+            grid: { color: c.grid },
+            border: { color: c.border },
             title: {
               display: true,
               text: `${barInit.indMeta.fullLabel} (${barInit.indMeta.unit})`,
+              color: c.text,
               font: { weight: '600', size: 12 },
             },
             ticks: {
-              font: { family: "'IBM Plex Mono', monospace", size: 11 },
+              color: c.muted,
+              font: { family: "'JetBrains Mono', monospace", size: 11 },
               callback: (v) => formatCompact(v),
             },
           },
           y: {
             grid: { display: false },
-            border: { color: '#cfc8bc' },
-            ticks: { font: { size: 11.5, weight: '600' } },
+            border: { color: c.border },
+            ticks: { color: c.text, font: { size: 11.5, weight: '500' } },
           },
         },
       },
@@ -778,36 +853,36 @@
           {
             label: 'Total (PTN + PTS)',
             data: lineInit.seriesTotal,
-            borderColor: COLORS.total,
-            backgroundColor: COLORS.total,
-            borderWidth: 2.4,
+            borderColor: c.total,
+            backgroundColor: c.total,
+            borderWidth: 2.2,
             pointRadius: 3.5,
             pointHoverRadius: 6,
-            tension: 0.2,
+            tension: 0.25,
             spanGaps: true,
             fill: false,
           },
           {
             label: 'PTN (Negeri)',
             data: lineInit.seriesPtn,
-            borderColor: COLORS.ptn,
-            backgroundColor: COLORS.ptn,
-            borderWidth: 2.4,
+            borderColor: c.ptn,
+            backgroundColor: c.ptn,
+            borderWidth: 2.2,
             pointRadius: 3.5,
             pointHoverRadius: 6,
-            tension: 0.2,
+            tension: 0.25,
             spanGaps: true,
             fill: false,
           },
           {
             label: 'PTS (Swasta)',
             data: lineInit.seriesPts,
-            borderColor: COLORS.pts,
-            backgroundColor: COLORS.pts,
-            borderWidth: 2.4,
+            borderColor: c.pts,
+            backgroundColor: c.pts,
+            borderWidth: 2.2,
             pointRadius: 3.5,
             pointHoverRadius: 6,
-            tension: 0.2,
+            tension: 0.25,
             spanGaps: true,
             fill: false,
           },
@@ -822,13 +897,13 @@
           activeYear: state.year,
           legend: {
             position: 'bottom',
-            labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
+            labels: { color: c.text, usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
           },
           tooltip: {
-            backgroundColor: '#181715',
-            bodyFont: { family: "'IBM Plex Mono', monospace", size: 12 },
+            backgroundColor: c.tooltipBg,
+            bodyFont: { family: "'JetBrains Mono', monospace", size: 12 },
             padding: 10,
-            cornerRadius: 4,
+            cornerRadius: 6,
             callbacks: {
               label(ctx) {
                 const indMeta = INDICATOR_META[state.indicator];
@@ -840,21 +915,23 @@
         scales: {
           x: {
             grid: { display: false },
-            border: { color: '#cfc8bc' },
-            ticks: { font: { family: "'IBM Plex Mono', monospace", size: 11 } },
-            title: { display: true, text: 'Tahun', font: { weight: '600', size: 12 } },
+            border: { color: c.border },
+            ticks: { color: c.muted, font: { family: "'JetBrains Mono', monospace", size: 11 } },
+            title: { display: true, text: 'Tahun', color: c.text, font: { weight: '600', size: 12 } },
           },
           y: {
             beginAtZero: true,
-            grid: { color: COLORS.grid },
-            border: { color: '#cfc8bc' },
+            grid: { color: c.grid },
+            border: { color: c.border },
             title: {
               display: true,
               text: `${lineInit.indMeta.fullLabel} (${lineInit.indMeta.unit})`,
+              color: c.text,
               font: { weight: '600', size: 12 },
             },
             ticks: {
-              font: { family: "'IBM Plex Mono', monospace", size: 11 },
+              color: c.muted,
+              font: { family: "'JetBrains Mono', monospace", size: 11 },
               callback: (v) => formatCompact(v),
             },
           },
@@ -872,8 +949,8 @@
         datasets: [
           {
             data: [dInit.ptnVal, dInit.ptsVal],
-            backgroundColor: [COLORS.ptn, COLORS.pts],
-            borderColor: '#ffffff',
+            backgroundColor: [c.ptn, c.pts],
+            borderColor: c.surface,
             borderWidth: 3,
             hoverOffset: 7,
           },
@@ -885,19 +962,16 @@
         cutout: '66%',
         animation: animConfig,
         plugins: {
-          centerInfo: {
-            topLabel: dInit.indMeta.label,
-            mainValue: formatCompact(dInit.total),
-          },
+          centerInfo: { topLabel: dInit.indMeta.label, mainValue: formatCompact(dInit.total) },
           legend: {
             position: 'bottom',
-            labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
+            labels: { color: c.text, usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
           },
           tooltip: {
-            backgroundColor: '#181715',
-            bodyFont: { family: "'IBM Plex Mono', monospace", size: 12 },
+            backgroundColor: c.tooltipBg,
+            bodyFont: { family: "'JetBrains Mono', monospace", size: 12 },
             padding: 10,
-            cornerRadius: 4,
+            cornerRadius: 6,
             callbacks: {
               label(ctx) {
                 const indMeta = INDICATOR_META[state.indicator];
@@ -925,20 +999,20 @@
           if (elements.length > 0) {
             const el = elements[0];
             const pt = charts.scatter.data.datasets[el.datasetIndex]?.data[el.index];
-            if (pt?.province) selectProvinceByClick(pt.province);
+            if (pt?.province) selectProvince(pt.province);
           }
         },
         plugins: {
           avgRatioLine: { ratio: sInit.avgRatio },
           legend: {
             position: 'bottom',
-            labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
+            labels: { color: c.text, usePointStyle: true, boxWidth: 8, padding: 14, font: { weight: '600', size: 12 } },
           },
           tooltip: {
-            backgroundColor: '#181715',
-            bodyFont: { family: "'IBM Plex Mono', monospace", size: 11.5 },
+            backgroundColor: c.tooltipBg,
+            bodyFont: { family: "'JetBrains Mono', monospace", size: 11.5 },
             padding: 11,
-            cornerRadius: 4,
+            cornerRadius: 6,
             callbacks: {
               title(items) {
                 const raw = items[0]?.raw;
@@ -959,21 +1033,23 @@
         scales: {
           x: {
             beginAtZero: true,
-            grid: { color: COLORS.grid },
-            border: { color: '#cfc8bc' },
-            title: { display: true, text: 'Jumlah Dosen (orang)', font: { weight: '600', size: 12 } },
+            grid: { color: c.grid },
+            border: { color: c.border },
+            title: { display: true, text: 'Jumlah Dosen (orang)', color: c.text, font: { weight: '600', size: 12 } },
             ticks: {
-              font: { family: "'IBM Plex Mono', monospace", size: 11 },
+              color: c.muted,
+              font: { family: "'JetBrains Mono', monospace", size: 11 },
               callback: (v) => formatCompact(v),
             },
           },
           y: {
             beginAtZero: true,
-            grid: { color: COLORS.grid },
-            border: { color: '#cfc8bc' },
-            title: { display: true, text: 'Jumlah Mahasiswa (orang)', font: { weight: '600', size: 12 } },
+            grid: { color: c.grid },
+            border: { color: c.border },
+            title: { display: true, text: 'Jumlah Mahasiswa (orang)', color: c.text, font: { weight: '600', size: 12 } },
             ticks: {
-              font: { family: "'IBM Plex Mono', monospace", size: 11 },
+              color: c.muted,
+              font: { family: "'JetBrains Mono', monospace", size: 11 },
               callback: (v) => formatCompact(v),
             },
           },
@@ -982,10 +1058,6 @@
     });
   }
 
-  /**
-   * Memperbarui seluruh chart memakai chart.update() tanpa membuat ulang instance.
-   * Visibilitas legend Line Chart tetap dipertahankan saat filter berubah.
-   */
   function updateCharts() {
     const barData = getBarChartData();
     charts.bar.data.labels = barData.labels;
@@ -1024,7 +1096,100 @@
   }
 
   // =========================================================================
-  // 9. Catatan Temuan Otomatis Berbasis Data Aktual
+  // 9. Filament Interactive Data Table (Search, Sort, Row Highlight, Export CSV)
+  // =========================================================================
+  function updateTable() {
+    const ptField = getFieldKey('pt', state.status);
+    const dosenField = getFieldKey('dosen', state.status);
+    const mhsField = getFieldKey('mhs', state.status);
+    const query = state.tableSearch.trim().toLowerCase();
+
+    const baseRows = getProvinceRows(state.year, state.region);
+    dom.navRowBadge.textContent = String(baseRows.length);
+
+    const mapped = baseRows
+      .map((r) => {
+        const pt = r[ptField];
+        const dosen = r[dosenField];
+        const mhs = r[mhsField];
+        const rasio = typeof mhs === 'number' && typeof dosen === 'number' && dosen > 0
+          ? Number((mhs / dosen).toFixed(2))
+          : null;
+        return { province: r.province, region: r.region, pt, dosen, mhs, rasio };
+      })
+      .filter(
+        (r) =>
+          !query ||
+          r.province.toLowerCase().includes(query) ||
+          r.region.toLowerCase().includes(query)
+      );
+
+    const dir = state.tableSortDir === 'asc' ? 1 : -1;
+    const key = state.tableSortBy;
+    mapped.sort((a, b) => {
+      const av = a[key];
+      const bv = b[key];
+      if (av === null && bv === null) return 0;
+      if (av === null) return 1;
+      if (bv === null) return -1;
+      if (typeof av === 'string') return av.localeCompare(bv, 'id') * dir;
+      return (av - bv) * dir;
+    });
+
+    currentTableRows = mapped;
+
+    if (mapped.length === 0) {
+      dom.provinceTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Tidak ada provinsi yang cocok dengan pencarian "${state.tableSearch}".</td></tr>`;
+    } else {
+      dom.provinceTableBody.innerHTML = mapped
+        .map((r, i) => {
+          const isHl = r.province === state.highlightProvince;
+          return `
+            <tr data-province="${r.province}" class="${isHl ? 'is-highlighted' : ''}">
+              <td class="col-rank">${i + 1}</td>
+              <td class="prov-cell">${r.province}</td>
+              <td><span class="region-pill">${r.region}</span></td>
+              <td class="num">${r.pt !== null ? nfInt.format(r.pt) : '—'}</td>
+              <td class="num">${r.dosen !== null ? nfInt.format(r.dosen) : '—'}</td>
+              <td class="num"><strong>${r.mhs !== null ? nfInt.format(r.mhs) : '—'}</strong></td>
+              <td class="num ratio-cell">${r.rasio !== null ? nfDec2.format(r.rasio) : '—'}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    const stLabel = STATUS_META[state.status].short;
+    dom.tableFooterInfo.innerHTML = `<span>Menampilkan <strong>${mapped.length}</strong> dari ${baseRows.length} provinsi &middot; Tahun ${state.year} (${stLabel})</span><span>Tanda "—" menandakan data tidak tersedia di BPS</span>`;
+  }
+
+  function exportActiveTableCsv() {
+    const headers = ['Peringkat', 'Provinsi', 'Wilayah', 'Perguruan_Tinggi', 'Dosen', 'Mahasiswa', 'Rasio_Mhs_Per_Dosen'];
+    const lines = [
+      headers.join(','),
+      ...currentTableRows.map((r, idx) =>
+        [
+          idx + 1,
+          `"${r.province}"`,
+          `"${r.region}"`,
+          r.pt ?? '',
+          r.dosen ?? '',
+          r.mhs ?? '',
+          r.rasio ?? '',
+        ].join(',')
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bps-pendidikan-tinggi-${state.year}-${state.status}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // =========================================================================
+  // 10. Ringkasan Insight Otomatis Berbasis Data Nyata
   // =========================================================================
   function updateInsights() {
     const field = getFieldKey(state.indicator, state.status);
@@ -1054,7 +1219,7 @@
           ? ' (dipengaruhi domisili pusat Universitas Terbuka)'
           : '';
       insights.push(
-        `<strong>Peringkat Tertinggi &amp; Terendah (${state.year}):</strong> <strong>${top.province}</strong> mencatat ${indMeta.label.toLowerCase()} terbesar yakni <strong>${nfInt.format(top[field])} ${indMeta.unit}</strong> (${nfDec1.format(topShare)}% porsi ${regionLabel})${bantenHint}, sementara terendah berada di <strong>${low.province}</strong> sebanyak <strong>${nfInt.format(low[field])} ${indMeta.unit}</strong>.`
+        `<strong>Tertinggi &amp; Terendah (${state.year}):</strong> <strong>${top.province}</strong> memimpin dengan <strong>${nfInt.format(top[field])} ${indMeta.unit}</strong> (${nfDec1.format(topShare)}% dari ${regionLabel})${bantenHint}, sedangkan terendah adalah <strong>${low.province}</strong> sebanyak <strong>${nfInt.format(low[field])} ${indMeta.unit}</strong>.`
       );
     }
 
@@ -1066,14 +1231,14 @@
       const natTotal = aggNow[field] || 0;
       const jawaPct = natTotal > 0 ? (jawaTotal / natTotal) * 100 : 0;
       insights.push(
-        `<strong>Konsentrasi di Pulau Jawa:</strong> Sebanyak <strong>${nfDec1.format(jawaPct)}%</strong> (${nfInt.format(jawaTotal)} ${indMeta.unit}) dari total ${indMeta.label.toLowerCase()} ${stMeta.short} nasional tahun ${state.year} masih terpusat di 6 provinsi Pulau Jawa.`
+        `<strong>Konsentrasi Pulau Jawa:</strong> Sebanyak <strong>${nfDec1.format(jawaPct)}%</strong> (${nfInt.format(jawaTotal)} ${indMeta.unit}) dari total ${indMeta.label.toLowerCase()} ${stMeta.short} nasional tahun ${state.year} berada di 6 provinsi Pulau Jawa.`
       );
     } else if (state.highlightProvince !== 'NONE') {
       const hlIdx = rows.findIndex((r) => r.province === state.highlightProvince);
       if (hlIdx !== -1) {
         const hl = rows[hlIdx];
         insights.push(
-          `<strong>Posisi ${hl.province}:</strong> Menempati peringkat <strong>#${hlIdx + 1}</strong> dari ${rows.length} provinsi di ${regionLabel} dengan <strong>${nfInt.format(hl[field])} ${indMeta.unit}</strong> dan rasio <strong>${hl.rasio_mhs_dosen ? nfDec1.format(hl.rasio_mhs_dosen) : '—'}</strong> mahasiswa per dosen.`
+          `<strong>Posisi ${hl.province}:</strong> Peringkat <strong>#${hlIdx + 1}</strong> dari ${rows.length} provinsi di ${regionLabel} dengan <strong>${nfInt.format(hl[field])} ${indMeta.unit}</strong> dan rasio <strong>${hl.rasio_mhs_dosen ? nfDec1.format(hl.rasio_mhs_dosen) : '—'} mhs/dosen</strong>.`
         );
       }
     }
@@ -1099,11 +1264,11 @@
       const hlRank = allSorted.findIndex((r) => r.province === hlRowAll.province) + 1;
       const hlVal = hlRowAll[field];
       insights.push(
-        `<strong>Profil Sorotan — ${hlRowAll.province} (${state.year}):</strong> Peringkat <strong>#${hlRank}</strong> nasional dengan <strong>${hlVal !== null ? nfInt.format(hlVal) + ' ' + indMeta.unit : 'data kosong'}</strong>, rasio <strong>${hlRowAll.rasio_mhs_dosen ? nfDec1.format(hlRowAll.rasio_mhs_dosen) : '—'} mhs/dosen</strong>, dan <strong>${nfInt.format(hlRowAll.pt_total || 0)} perguruan tinggi</strong>.`
+        `<strong>Sorotan — ${hlRowAll.province} (${state.year}):</strong> Peringkat <strong>#${hlRank}</strong> nasional dengan <strong>${hlVal !== null ? nfInt.format(hlVal) + ' ' + indMeta.unit : 'data kosong'}</strong>, rasio <strong>${hlRowAll.rasio_mhs_dosen ? nfDec1.format(hlRowAll.rasio_mhs_dosen) : '—'} mhs/dosen</strong>, dan <strong>${nfInt.format(hlRowAll.pt_total || 0)} kampus</strong>.`
       );
     } else if (nullPtnProvs.length > 0) {
       insights.push(
-        `<strong>Provinsi Pemekaran Baru:</strong> Pada tahun ${state.year}, sebanyak <strong>${nullPtnProvs.length} provinsi</strong> (${nullPtnProvs.map((r) => r.province).join(', ')}) belum tercatat memiliki PTN di bawah Kemendiktisaintek sehingga akses kuliah ditopang PTS.`
+        `<strong>Provinsi Pemekaran Baru:</strong> Pada ${state.year}, <strong>${nullPtnProvs.length} provinsi</strong> (${nullPtnProvs.map((r) => r.province).join(', ')}) belum tercatat memiliki PTN di bawah Kemendiktisaintek sehingga akses kuliah ditopang PTS.`
       );
     }
 
@@ -1111,15 +1276,43 @@
   }
 
   // =========================================================================
-  // 10. Event Listeners & Inisialisasi Utama
+  // 11. Navigasi Sidebar Mobile & Event Listeners
   // =========================================================================
+  function openSidebar() {
+    dom.sidebar.classList.add('is-open');
+    dom.sidebarBackdrop.hidden = false;
+  }
+
+  function closeSidebar() {
+    dom.sidebar.classList.remove('is-open');
+    dom.sidebarBackdrop.hidden = true;
+  }
+
   function refreshAll(isInitial = false) {
     updateKPIs(isInitial);
     updateCharts();
+    updateTable();
     updateInsights();
   }
 
   function bindEvents() {
+    dom.openSidebarBtn.addEventListener('click', openSidebar);
+    dom.closeSidebarBtn.addEventListener('click', closeSidebar);
+    dom.sidebarBackdrop.addEventListener('click', closeSidebar);
+
+    document.querySelectorAll('.nav-item').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('is-active'));
+        link.classList.add('is-active');
+        closeSidebar();
+      });
+    });
+
+    dom.themeToggleBtn.addEventListener('click', () => {
+      const curr = document.documentElement.getAttribute('data-theme');
+      applyTheme(curr === 'dark' ? 'light' : 'dark');
+    });
+
     dom.yearPills.addEventListener('click', (e) => {
       const btn = e.target.closest('.year-btn');
       if (!btn) return;
@@ -1157,7 +1350,9 @@
 
     dom.highlightSelect.addEventListener('change', (e) => {
       state.highlightProvince = e.target.value;
-      refreshAll();
+      updateCharts();
+      updateTable();
+      updateInsights();
     });
 
     dom.barModeTop.addEventListener('click', () => {
@@ -1185,6 +1380,39 @@
       updateCharts();
     });
 
+    dom.tableSearchInput.addEventListener('input', (e) => {
+      state.tableSearch = e.target.value;
+      updateTable();
+    });
+
+    dom.exportCsvBtn.addEventListener('click', exportActiveTableCsv);
+
+    // Sort kolom tabel Filament
+    document.querySelectorAll('.sort-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.sort;
+        if (state.tableSortBy === key) {
+          state.tableSortDir = state.tableSortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          state.tableSortBy = key;
+          state.tableSortDir = key === 'province' || key === 'region' ? 'asc' : 'desc';
+        }
+        document.querySelectorAll('.sort-btn').forEach((b) => {
+          b.classList.remove('is-sorted');
+          b.querySelector('.sort-ind').textContent = '';
+        });
+        btn.classList.add('is-sorted');
+        btn.querySelector('.sort-ind').innerHTML = state.tableSortDir === 'asc' ? '&#9650;' : '&#9660;';
+        updateTable();
+      });
+    });
+
+    // Klik baris tabel langsung menyorot provinsi di seluruh chart
+    dom.provinceTableBody.addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-province]');
+      if (tr) selectProvince(tr.dataset.province);
+    });
+
     dom.resetFilterBtn.addEventListener('click', () => {
       stopTimelinePlay();
       state.year = 2025;
@@ -1194,12 +1422,14 @@
       state.highlightProvince = 'Jawa Barat';
       state.barMode = 'top12';
       state.includeBantenInScatter = true;
+      state.tableSearch = '';
 
       syncYearUI();
       dom.indicatorSelect.value = 'mhs';
       dom.statusSelect.value = 'total';
       dom.regionSelect.value = 'ALL';
       dom.includeBantenToggle.checked = true;
+      dom.tableSearchInput.value = '';
       dom.barModeTop.classList.add('is-active');
       dom.barModeTop.setAttribute('aria-pressed', 'true');
       dom.barModeAll.classList.remove('is-active');
@@ -1211,9 +1441,12 @@
     });
   }
 
+  // Mulai aplikasi
+  initTheme();
   initControlsAndMeta();
   buildCharts();
   bindEvents();
   updateKPIs(true);
+  updateTable();
   updateInsights();
 })();
