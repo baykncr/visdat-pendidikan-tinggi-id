@@ -128,11 +128,15 @@
               <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <div class="breadcrumbs" aria-label="Breadcrumb">
+            <div class="breadcrumbs" aria-label="Breadcrumb">
             <span class="crumb-root">Visualisasi Data</span>
             <span class="crumb-sep" aria-hidden="true">/</span>
             <span class="crumb-current">Pendidikan Tinggi Indonesia</span>
             <span id="topbarYearPill" class="year-chip">2025</span>
+            <span id="topbarScopePill" class="scope-chip" hidden>
+              <span id="topbarScopeLabel"></span>
+              <button type="button" id="clearProvinceBtn" class="scope-chip-x" aria-label="Hapus fokus provinsi" title="Kembali ke semua provinsi">&times;</button>
+            </span>
           </div>
         </div>
 
@@ -217,7 +221,7 @@
               </div>
 
               <div class="field">
-                <label for="highlightSelect" class="field-label">Sorot Provinsi</label>
+                <label for="highlightSelect" class="field-label">Fokus Provinsi</label>
                 <select id="highlightSelect"></select>
               </div>
             </div>

@@ -409,6 +409,35 @@ a:hover {
   color: var(--brand);
 }
 
+.scope-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.14rem 0.45rem 0.14rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.scope-chip-x {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0 0.12rem;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.scope-chip-x:hover {
+  color: var(--brand);
+}
+
 .icon-btn {
   width: 34px;
   height: 34px;
