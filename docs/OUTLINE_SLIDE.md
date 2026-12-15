@@ -10,10 +10,10 @@
 - **Subjudul:** Visualisasi Interaktif Data Resmi BPS & PDDikti Berbasis Web
 - **Identitas:** CAK4XBB3 Visualisasi Data · Fakultas Informatika, Telkom University
 - **Anggota:**
-  1. Caroline Carren (2311102174)
-  2. Imelda Fajar Awalina Crisyanti (2311102004)
+  1. Imelda Fajar Awalina Crisyanti (2311102004)
+  2. Bayu Kuncoro Adi (2311102031)
   3. Muhammad Aulia Muzzaki Nugraha (2311102051)
-  4. Bayu Kuncoro Adi (2311102031)
+  4. Caroline Carren (2311102174)
 - **Tautan:** `TODO: URL Vercel Publik` | `github.com/baykncr/visdat-pendidikan-tinggi-id`
 
 ---

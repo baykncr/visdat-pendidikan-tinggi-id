@@ -10,10 +10,10 @@
 
 | No | Nama Lengkap | NIM |
 |---|---|---|
-| 1 | Caroline Carren | 2311102174 |
-| 2 | Imelda Fajar Awalina Crisyanti | 2311102004 |
+| 1 | Imelda Fajar Awalina Crisyanti | 2311102004 |
+| 2 | Bayu Kuncoro Adi | 2311102031 |
 | 3 | Muhammad Aulia Muzzaki Nugraha | 2311102051 |
-| 4 | Bayu Kuncoro Adi | 2311102031 |
+| 4 | Caroline Carren | 2311102174 |
 
 ---
 
