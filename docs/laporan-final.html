@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Final Project — CAK4XBB3 Visualisasi Data</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 11mm 13mm 12mm 13mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      font-size: 8.7pt;
+      line-height: 1.4;
+      color: #18181b;
+      background: #ffffff;
+    }
+
+    /* Header / Banner Judul */
+    .report-banner {
+      border-top: 3.5px solid #dc2626;
+      border-bottom: 1.5px solid #18181b;
+      padding: 7px 0 8px;
+      margin-bottom: 9px;
+    }
+
+    .banner-kicker {
+      font-size: 7.4pt;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #dc2626;
+      margin: 0 0 2px;
+    }
+
+    .report-banner h1 {
+      font-size: 14.8pt;
+      line-height: 1.18;
+      margin: 0 0 3px;
+      color: #09090b;
+      letter-spacing: -0.01em;
+    }
+
+    .banner-sub {
+      margin: 0;
+      font-size: 8.6pt;
+      color: #52525b;
+    }
+
+    /* Meta Grid */
+    .meta-box {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 10px;
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+      border-radius: 5px;
+      padding: 7px 10px;
+      margin-bottom: 9px;
+      font-size: 8.1pt;
+    }
+
+    .meta-box h4 {
+      margin: 0 0 3px;
+      font-size: 7.2pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #71717a;
+    }
+
+    .meta-list {
+      margin: 0;
+      padding-left: 15px;
+    }
+
+    .meta-list li {
+      margin-bottom: 1px;
+    }
+
+    .meta-links p {
+      margin: 0 0 3px;
+      word-break: break-all;
+    }
+
+    .meta-links a {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Headings */
+    h2 {
+      font-size: 10.6pt;
+      font-weight: 700;
+      color: #09090b;
+      margin: 10px 0 4px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid #e4e4e7;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 9.2pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 7px 0 3px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 4.5px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0 0 5px;
+      padding-left: 16px;
+    }
+
+    li {
+      margin-bottom: 2px;
+    }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 7.8pt;
+      background: #f4f4f5;
+      padding: 0.5px 3.5px;
+      border-radius: 3px;
+      color: #09090b;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 5px 0 7px;
+      font-size: 8pt;
+    }
+
+    th, td {
+      border: 1px solid #d4d4d8;
+      padding: 3.5px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f4f4f5;
+      font-weight: 700;
+      color: #18181b;
+    }
+
+    /* Figures */
+    figure {
+      margin: 5px 0 6px;
+      padding: 5px;
+      border: 1px solid #e4e4e7;
+      border-radius: 5px;
+      background: #fafafa;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      text-align: center;
+    }
+
+    figure img {
+      display: block;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      border: 1px solid #e4e4e7;
+      border-radius: 3px;
+      background: #ffffff;
+    }
+
+    .fig-1 img { max-height: 285px; }
+    .fig-2 img { max-height: 205px; }
+    .fig-3 img { max-height: 245px; }
+    .fig-4 img { max-height: 195px; }
+
+    figcaption {
+      margin-top: 4px;
+      font-size: 7.5pt;
+      color: #52525b;
+      text-align: center;
+      font-style: italic;
+    }
+
+    .deploy-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 0.65fr;
+      gap: 10px;
+      align-items: start;
+      margin-top: 3px;
+    }
+
+    .mobile-fig {
+      margin: 0;
+    }
+
+    .mobile-fig img {
+      max-height: 220px;
+      width: auto;
+      margin: 0 auto;
+    }
+
+    /* Callout & Declaration */
+    .callout {
+      background: #fef2f2;
+      border-left: 3px solid #dc2626;
+      padding: 6px 9px;
+      border-radius: 4px;
+      margin: 5px 0 6px;
+      font-size: 8.1pt;
+    }
+
+    .decl-quote {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #1d4ed8;
+      padding: 6px 9px;
+      border-radius: 4px;
+      margin: 5px 0 6px;
+      font-style: italic;
+      font-size: 8.2pt;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .avoid-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .footer-sign {
+      margin-top: 8px;
+      padding-top: 5px;
+      border-top: 1px solid #e4e4e7;
+      font-size: 7.5pt;
+      color: #71717a;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HALAMAN 1: IDENTITAS, PENDAHULUAN, & DATASET
+       ====================================================================== -->
+  <header class="report-banner">
+    <p class="banner-kicker">Laporan Proyek Akhir &middot; CAK4XBB3 Visualisasi Data &middot; Fakultas Informatika, Telkom University</p>
+    <h1>Dashboard Interaktif Akses Pendidikan Tinggi di Indonesia (BPS 2018–2025)</h1>
+    <p class="banner-sub">Visualisasi Web Interaktif Sebaran Perguruan Tinggi, Dosen, dan Mahasiswa (PTN &amp; PTS) pada 38 Provinsi Indonesia</p>
+  </header>
+
+  <section class="meta-box">
+    <div>
+      <h4>Anggota Kelompok (Urut NIM)</h4>
+      <ol class="meta-list">
+        <li><strong>Imelda Fajar Awalina Crisyanti</strong> — <code>2311102004</code></li>
+        <li><strong>Bayu Kuncoro Adi</strong> — <code>2311102031</code></li>
+        <li><strong>Muhammad Aulia Muzzaki Nugraha</strong> — <code>2311102051</code></li>
+        <li><strong>Caroline Carren Aurelia Riyanto</strong> — <code>2311102174</code></li>
+      </ol>
+    </div>
+    <div class="meta-links">
+      <h4>Tautan Proyek Publik</h4>
+      <p><strong>URL Dashboard Live (Vercel):</strong><br /><a href="https://visdat-pendidikan-tinggi-id.vercel.app/">https://visdat-pendidikan-tinggi-id.vercel.app/</a></p>
+      <p><strong>Repositori GitHub (Publik):</strong><br /><a href="https://github.com/baykncr/visdat-pendidikan-tinggi-id">https://github.com/baykncr/visdat-pendidikan-tinggi-id</a></p>
+    </div>
+  </section>
+
+  <h2>1. Pendahuluan</h2>
+  <p>
+    Pendidikan tinggi merupakan pilar utama pembangunan sumber daya manusia menuju Indonesia Emas 2045. Sebagai negara kepulauan dengan 38 provinsi, pemerataan akses terhadap perguruan tinggi, ketersediaan tenaga pendidik (dosen), serta daya tampung mahasiswa antara Perguruan Tinggi Negeri (PTN) dan Perguruan Tinggi Swasta (PTS) masih menghadapi kesenjangan antarwilayah. Penyajian data statistik pendidikan tinggi dalam format tabel statis menyulitkan pembaca menangkap pola ketimpangan, pergeseran tren tahunan, maupun anomali rasio beban ajar secara cepat.
+  </p>
+  <p>
+    Oleh karena itu, kami membangun dashboard visualisasi data interaktif berbasis web bernama <strong>EduStat ID</strong> yang dapat diakses secara publik melalui internet. Dashboard ini dirancang untuk menjawab empat pertanyaan analitis utama:
+  </p>
+  <ol>
+    <li><strong>Ketimpangan Spasial:</strong> Provinsi mana yang memiliki konsentrasi mahasiswa, dosen, dan perguruan tinggi tertinggi maupun terendah pada tahun tertentu?</li>
+    <li><strong>Dinamika Pertumbuhan (2018–2025):</strong> Bagaimana tren perkembangan jumlah mahasiswa, dosen, dan perguruan tinggi secara nasional maupun per wilayah, serta bagaimana perbedaan laju pertumbuhan PTN dan PTS?</li>
+    <li><strong>Peran PTN vs PTS:</strong> Bagaimana komposisi kontribusi PTN dibandingkan PTS dari sisi jumlah institusi, jumlah dosen, dan jumlah mahasiswa?</li>
+    <li><strong>Keseimbangan Beban Ajar:</strong> Bagaimana hubungan jumlah dosen terhadap jumlah mahasiswa di tiap provinsi, dan provinsi mana yang memiliki rasio mahasiswa per dosen tertinggi maupun terendah?</li>
+  </ol>
+
+  <h2>2. Dataset dan Metodologi Akuisisi Data</h2>
+  <p>
+    Seluruh angka pada dashboard merupakan <strong>data nyata resmi</strong> dari <strong>Badan Pusat Statistik (BPS)</strong> dengan sumber primer <strong>Pangkalan Data Pendidikan Tinggi (PDDikti)</strong> Kementerian Pendidikan Tinggi, Sains, dan Teknologi. Judul tabel resmi BPS adalah <em>Jumlah Perguruan Tinggi, Dosen, dan Mahasiswa (Negeri dan Swasta) Menurut Provinsi</em> (tautan: <code>bps.go.id/id/statistics-table/3/Y21kVGRHNXZV...html?year=2025</code>).
+  </p>
+  <p>
+    Karena halaman web <code>www.bps.go.id</code> tidak mengizinkan permintaan lintas domain (CORS) langsung dari browser, kami mengembangkan script Node.js otomatis (<code>scripts/fetch-bps.mjs</code>) untuk mengunduh langsung data tabel resmi BPS tahun <strong>2018–2025</strong> ke dalam file JavaScript (<code>data/bps-data.js</code>) dan JSON (<code>data/bps-data.json</code>) tanpa pengisian manual. Dataset yang terhimpun terdiri atas <strong>292 baris data nyata</strong> (284 baris tingkat provinsi dan 8 baris agregat nasional Indonesia).
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%">Kelompok Variabel</th>
+        <th style="width:32%">Field Data</th>
+        <th style="width:14%">Satuan</th>
+        <th style="width:30%">Peran pada Dashboard</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Identitas Wilayah &amp; Waktu</td>
+        <td><code>year</code>, <code>kode_wilayah</code>, <code>province</code>, <code>region</code></td>
+        <td>Kategori</td>
+        <td>Filter tahun 2018–2025, filter pulau, fokus provinsi, tabel</td>
+      </tr>
+      <tr>
+        <td>Perguruan Tinggi</td>
+        <td><code>pt_negeri</code>, <code>pt_swasta</code>, <code>pt_total</code></td>
+        <td>Unit</td>
+        <td>KPI, Bar Chart, Line Chart, Doughnut Chart, Tabel</td>
+      </tr>
+      <tr>
+        <td>Tenaga Pendidik (Dosen)</td>
+        <td><code>dosen_negeri</code>, <code>dosen_swasta</code>, <code>dosen_total</code></td>
+        <td>Orang</td>
+        <td>KPI, Bar, Line, Doughnut, Scatter (sumbu X), Tabel</td>
+      </tr>
+      <tr>
+        <td>Mahasiswa</td>
+        <td><code>mhs_negeri</code>, <code>mhs_swasta</code>, <code>mhs_total</code></td>
+        <td>Orang</td>
+        <td>KPI, Bar, Line, Doughnut, Scatter (sumbu Y), Tabel</td>
+      </tr>
+      <tr>
+        <td>Metrik Turunan</td>
+        <td><code>rasio_mhs_dosen</code> (<code>mhs / dosen</code>)</td>
+        <td>Mhs / Dosen</td>
+        <td>KPI ke-4, garis referensi Scatter Plot, kolom Tabel</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Catatan Transparansi Kualitas Data BPS:</strong> (1) Tahun 2018–2022 mencakup <strong>34 provinsi</strong>, sedangkan 2023–2025 mencakup <strong>38 provinsi</strong> akibat pemekaran wilayah Papua. (2) Terdapat <strong>9 baris (27 sel)</strong> bernilai <code>null</code> (tanda "–" pada BPS), seluruhnya pada kolom PTN di <em>Papua Barat Daya, Papua Tengah, dan Papua Pegunungan</em> (2023–2025) karena ketiganya belum memiliki PTN di bawah Kemendiktisaintek. Nilai kosong dipertahankan apa adanya tanpa imputasi.
+  </div>
+
+  <!-- ======================================================================
+       HALAMAN 2: VISUALISASI (CHART 1, 2, 3) & INSIGHT
+       ====================================================================== -->
+  <h2 class="page-break">3. Visualisasi dan Temuan Utama (Insight Data Aktual)</h2>
+  <p>
+    Antarmuka dashboard mengusung desain admin analitik modern bergaya <em>Laravel Filament</em> dengan sidebar navigasi (dilengkapi <em>scrollspy</em>), dukungan mode terang dan gelap, serta palet warna ramah buta warna yang konsisten: <strong>Biru (<code>#2563eb</code>)</strong> untuk PTN, <strong>Amber (<code>#d97706</code>)</strong> untuk PTS, <strong>Abu-abu</strong> untuk penanda outlier Banten (UT), dan <strong>Merah-Oranye (<code>#f53003</code>)</strong> untuk provinsi sorotan/fokus.
+  </p>
+
+  <h3>3.1 Chart 1 — Horizontal Bar Chart (Peringkat Antar Provinsi)</h3>
+  <figure class="fig-1">
+    <img src="../assets/fig1-overview-bar.png" alt="Tampilan utama dashboard, 4 kartu KPI, dan Chart 1 Horizontal Bar Chart dari URL Vercel" />
+    <figcaption>Gambar 1. Tampilan utama dashboard (https://visdat-pendidikan-tinggi-id.vercel.app/) meliputi filter periode 2018–2025, 4 kartu KPI, dan Chart 1 (Horizontal Bar Chart peringkat mahasiswa per provinsi tahun 2025).</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Konsentrasi Pulau Jawa (63,1%):</strong> Pada tahun 2025, enam provinsi di Pulau Jawa menampung <strong>5.832.075 mahasiswa</strong> dari total <strong>9.241.945</strong> nasional (63,1%), <strong>140.216 dosen</strong> (52,4%), dan <strong>1.375 perguruan tinggi</strong> (48,4%). Sebaliknya, jumlah mahasiswa terendah berada di <strong>Papua Tengah (6.185)</strong> dan <strong>Papua Pegunungan (8.302)</strong>.</li>
+    <li><strong>Outlier Banten (incl. UT):</strong> Banten menempati peringkat #1 dengan <strong>1.884.833 mahasiswa</strong> (20,4% nasional; 1.657.906 di PTN) karena domisili kantor pusat <strong>Universitas Terbuka (UT)</strong> di Tangerang Selatan yang mendata mahasiswa jarak jauh secara terpusat. Untuk mencegah salah tafsir visual, batang Banten dibedakan dengan warna abu-abu berlabel <code>(incl. UT)</code>.</li>
+    <li><strong>Provinsi Penggerak Utama Lainnya:</strong> Jawa Timur mencatat <strong>1.029.171 mahasiswa</strong> (#2) dan <strong>34.601 dosen</strong> (#1), sedangkan <strong>Jawa Barat</strong> memiliki jumlah perguruan tinggi terbanyak di Indonesia yaitu <strong>360 kampus</strong> (12 PTN dan 348 PTS) dengan 915.921 mahasiswa (#3).</li>
+  </ul>
+
+  <h3>3.2 Chart 2 (Line Chart) &amp; Chart 3 (Doughnut Chart)</h3>
+  <figure class="fig-2">
+    <img src="../assets/fig2-line-doughnut.png" alt="Chart 2 Line Chart tren 2018-2025 dan Chart 3 Doughnut Chart proporsi PTN vs PTS" />
+    <figcaption>Gambar 2. Chart 2 (Line Chart tren pertumbuhan mahasiswa Total, PTN, dan PTS tahun 2018–2025) dan Chart 3 (Doughnut Chart proporsi PTN vs PTS tahun 2025).</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Ekspansi Mahasiswa (+32,96%) &amp; Lonjakan PTN (+76,90%):</strong> Total mahasiswa Indonesia tumbuh dari <strong>6.951.124 (2018)</strong> menjadi <strong>9.241.945 (2025)</strong>. Pertumbuhan ini didorong lonjakan mahasiswa <strong>PTN sebesar +76,90%</strong> (2.492.103 &rarr; 4.408.472), jauh melampaui pertumbuhan mahasiswa <strong>PTS sebesar +8,40%</strong> (4.459.021 &rarr; 4.833.473).</li>
+    <li><strong>Konsolidasi Institusi PTS (-14,44%):</strong> Jumlah perguruan tinggi nasional menyusut <strong>-13,76%</strong> dari <strong>3.293 unit (2018)</strong> menjadi <strong>2.840 unit (2025)</strong> akibat merger/penutupan PTS (3.171 &rarr; 2.713), sementara PTN bertambah tipis dari 122 menjadi 127 unit (+4,10%). Jumlah dosen nasional hanya tumbuh +5,83% (253.032 &rarr; 267.775).</li>
+    <li><strong>Paradoks Komposisi PTN vs PTS (2025):</strong> Meski jumlah kampus PTN hanya <strong>4,5%</strong> (127 vs 2.713 PTS) dan dosen PTN <strong>36,6%</strong> (98.137 vs 169.638), PTN kini menampung hampir separuh mahasiswa Indonesia yaitu <strong>47,7%</strong> (4.408.472) dibanding PTS <strong>52,3%</strong> (4.833.473).</li>
+  </ul>
+
+  <!-- ======================================================================
+       HALAMAN 3: CHART 4 (SCATTER), INSIGHT OTOMATIS, & TABEL
+       ====================================================================== -->
+  <h3 class="page-break" style="margin-top:0">3.3 Chart 4 — Scatter Plot (Rasio Dosen vs Mahasiswa per Provinsi)</h3>
+  <figure class="fig-3">
+    <img src="../assets/fig3-scatter.png" alt="Chart 4 Scatter Plot hubungan jumlah dosen dan mahasiswa per provinsi tanpa outlier Banten" />
+    <figcaption>Gambar 3. Chart 4 (Scatter Plot jumlah dosen pada sumbu X vs jumlah mahasiswa pada sumbu Y tahun 2025 tanpa outlier Banten, diwarnai menurut 6 wilayah/pulau yang bebas bentrok dengan warna PTN/PTS).</figcaption>
+  </figure>
+  <p>
+    Scatter Plot memetakan keseimbangan jumlah dosen (X) terhadap jumlah mahasiswa (Y) dengan garis referensi putus-putus rata-rata rasio wilayah. Secara default, switch <em>"Sertakan Banten (outlier UT)"</em> dimatikan agar 37 provinsi lainnya tidak tertumpuk di pojok kiri bawah dan korelasi linearnya terbaca jernih.
+  </p>
+  <ul>
+    <li><strong>Korelasi 37 Provinsi (Rerata 28,5 mhs/dosen):</strong> Di luar Banten, sebaran 37 provinsi membentuk tren linear yang rapat di sekitar rata-rata <strong>28,47 mahasiswa per dosen</strong>. Jika Banten disertakan, rasio Banten yang mencapai <strong>201,50 mhs/dosen</strong> (9.354 dosen untuk 1.884.833 mahasiswa akibat skema PJJ UT) menarik rata-rata nasional naik menjadi <strong>34,51 mhs/dosen</strong> (PTN 44,92 vs PTS 28,49).</li>
+    <li><strong>Kesenjangan Rasio Kawasan Timur:</strong> Di luar Banten, beban rasio dosen terberat tahun 2025 berada di <strong>Papua Selatan (40,89)</strong>, <strong>Papua Pegunungan (39,53)</strong>, <strong>Papua (38,83)</strong>, dan <strong>Nusa Tenggara Timur (34,72)</strong>. Sebaliknya, rasio teringan berada di <strong>Kepulauan Bangka Belitung (18,41)</strong> dan <strong>Sumatera Selatan (21,55)</strong>.</li>
+  </ul>
+
+  <h3>3.4 Kartu Ringkasan Temuan Otomatis &amp; Tabel Data Interaktif</h3>
+  <figure class="fig-4">
+    <img src="../assets/fig4-insight.png" alt="Kartu ringkasan temuan otomatis berbasis angka aktual BPS" />
+    <figcaption>Gambar 4. Kartu Ringkasan Temuan Otomatis dengan format angka kunci besar yang diperbarui secara dinamis setiap filter diubah.</figcaption>
+  </figure>
+  <p>
+    Di bawah Scatter Plot, dashboard menyediakan <strong>Tabel Data Provinsi</strong> bergaya Filament yang menampilkan seluruh 38 provinsi secara terstruktur lengkap dengan kotak pencarian real-time, pengurutan (<em>sorting</em>) pada semua kolom numerik/teks, klik baris untuk langsung memfokuskan provinsi di seluruh grafik, serta tombol <strong>Unduh CSV</strong>. Sementara itu, keempat kartu <strong>Ringkasan Temuan Otomatis</strong> (Gambar 4) menghitung langsung angka kunci dari irisan data aktif sehingga pengguna selalu memperoleh interpretasi faktual tanpa angka karangan.
+  </p>
+
+  <!-- ======================================================================
+       HALAMAN 4: INTERAKTIVITAS, ANIMASI, & DEPLOYMENT
+       ====================================================================== -->
+  <h2 class="page-break" style="margin-top:0">4. Implementasi Fitur Interaktif dan Animasi</h2>
+  <p>
+    Dashboard memenuhi <strong>seluruh 3/3 fitur interaktivitas</strong> (Materi Minggu 12) dan <strong>seluruh 3/3 fitur animasi</strong> (Materi Minggu 13) yang tercantum pada spesifikasi proyek akhir, ditambah fitur eksplorasi lanjutan:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%">Kategori</th>
+        <th style="width:28%">Fitur Diimplementasikan</th>
+        <th style="width:54%">Detail Teknis Implementasi (<code>app.js</code> &amp; <code>style.css</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="4"><strong>Interaktivitas</strong><br />(Bagian 2C)</td>
+        <td>Tooltip Hover Kustom</td>
+        <td>Aktif di seluruh 4 chart dengan pemformatan angka Indonesia <code>Intl.NumberFormat('id-ID')</code>, satuan (orang/unit), persentase pangsa (Doughnut), dan 4 metrik lengkap (Dosen, Mahasiswa, Kampus, Rasio) pada Scatter Plot.</td>
+      </tr>
+      <tr>
+        <td>Filter Multi-Dimensi &amp; Fokus Provinsi</td>
+        <td>Bar pilih Tahun (2018–2025) dan 4 dropdown kustom (Indikator, Status PTN/PTS/Total, Wilayah/Pulau, Fokus Provinsi). Memilih provinsi (atau mengklik langsung batang/titik/baris tabel) memfilter KPI, Line Chart, Doughnut Chart, dan Insight secara serentak via <code>chart.update()</code> tanpa membuat ulang instance.</td>
+      </tr>
+      <tr>
+        <td>Toggle Dataset Legend Persisten</td>
+        <td>Klik item legend pada Line Chart &amp; Scatter Plot untuk menyembunyikan/menampilkan seri. Status visibilitas seri pada Line Chart disimpan lewat <code>isDatasetVisible()</code> agar tidak ter-reset saat filter diganti.</td>
+      </tr>
+      <tr>
+        <td>Kontrol Eksplorasi Tambahan</td>
+        <td>Switch outlier Banten pada Scatter Plot, mode Top 12 / Semua Provinsi (tinggi canvas meluas dinamis), <em>scrollspy</em> sidebar (<code>IntersectionObserver</code>), tombol <em>Dark/Light Mode</em> (sinkron ke warna grid/teks chart), serta tabel Search, Sort, &amp; Unduh CSV.</td>
+      </tr>
+      <tr>
+        <td rowspan="4"><strong>Animasi</strong><br />(Bagian 2D)</td>
+        <td>Animasi Entrance Chart.js</td>
+        <td>Transisi halus <code>animation: { duration: 850, easing: 'easeOutQuart' }</code> pada keempat chart saat pemuatan awal dan pembaruan filter.</td>
+      </tr>
+      <tr>
+        <td>Count-Up Number KPI</td>
+        <td>Keempat angka KPI bergerak dari 0 ke nilai akhir memakai <code>requestAnimationFrame</code> (durasi 1200 ms, <em>easing</em> <code>easeOutCubic</code>) dan tetap menghormati pengaturan aksesibilitas <code>prefers-reduced-motion</code>.</td>
+      </tr>
+      <tr>
+        <td>CSS Fade-In Bertahap</td>
+        <td>Animasi <code>@keyframes fadeUp</code> dengan variabel <code>--delay</code> berjenjang (0 ms hingga 500 ms) pada setiap bagian halaman.</td>
+      </tr>
+      <tr>
+        <td>Pemutar Tren (Putar 2018–2025)</td>
+        <td>Tombol <strong>Putar 2018–2025</strong> di topbar yang menganimasikan perubahan KPI, Bar, Doughnut, Scatter, dan penanda tahun vertikal Line Chart secara otomatis lintas tahun (interval 1,25 detik).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. Deployment dan Pengujian Responsivitas</h2>
+  <div class="deploy-grid">
+    <div>
+      <p>
+        Dashboard di-deploy sebagai <em>static site</em> di platform <strong>Vercel</strong> (tanpa <em>build step</em> dan tanpa ketergantungan server backend) agar stabil, cepat, dan gratis diakses publik. Langkah deployment yang dilakukan:
+      </p>
+      <ol>
+        <li>Mengunggah seluruh kode sumber (<code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>data/bps-data.js</code>, <code>scripts/fetch-bps.mjs</code>, dan <code>README.md</code>) ke repositori GitHub publik <code>github.com/baykncr/visdat-pendidikan-tinggi-id</code> pada branch <code>main</code>.</li>
+        <li>Menghubungkan repositori ke Vercel melalui menu <em>Add New Project</em>, memilih <em>Framework Preset: Other</em>, mengosongkan <em>Build Command</em> serta <em>Output Directory</em> (root), lalu menekan <em>Deploy</em>.</li>
+        <li>Setiap kali terjadi pembaruan (<code>git push origin main</code>), Vercel secara otomatis melakukan <em>redeploy</em> dalam ~15–30 detik ke alamat publik <strong>https://visdat-pendidikan-tinggi-id.vercel.app/</strong>.</li>
+        <li>Melakukan pengujian akses publik pada perangkat desktop (1440px) dan layar mobile (sidebar berubah menjadi <em>slide-over drawer</em>, grid menyusun 1 kolom, dan tanpa <em>horizontal overflow</em>), serta memastikan 0 error pada DevTools Console.</li>
+      </ol>
+    </div>
+    <figure class="mobile-fig">
+      <img src="../assets/vercel-mobile.png" alt="Tampilan responsif mobile dashboard live di Vercel" />
+      <figcaption>Gambar 5. Tampilan responsif mobile dari URL publik Vercel (sidebar kolaps ke menu hamburger, layout 1 kolom rapi).</figcaption>
+    </figure>
+  </div>
+
+  <!-- ======================================================================
+       HALAMAN 5: KESIMPULAN & LAMPIRAN WAJIB DEKLARASI AI
+       ====================================================================== -->
+  <h2 class="page-break" style="margin-top:0">6. Kesimpulan, Kendala, dan Rencana Pengembangan</h2>
+  <h3>6.1 Kesimpulan</h3>
+  <p>
+    Proyek dashboard <strong>EduStat ID</strong> berhasil memvisualisasikan <strong>292 baris data nyata resmi BPS (2018–2025)</strong> secara interaktif, animatif, responsif, dan dapat diakses publik melalui <strong>https://visdat-pendidikan-tinggi-id.vercel.app/</strong>. Keempat pertanyaan analitis terjawab secara terukur: pertumbuhan mahasiswa nasional sebesar <strong>+32,96%</strong> terutama didorong ekspansi PTN (<strong>+76,90%</strong>), namun konsentrasi akses masih timpang di Pulau Jawa (<strong>63,1%</strong>) dengan beban rasio dosen terberat di kawasan Papua dan NTT (di luar anomali Universitas Terbuka di Banten).
+  </p>
+
+  <h3>6.2 Kendala yang Dihadapi &amp; Solusi</h3>
+  <ul>
+    <li><strong>Pembatasan CORS Situs BPS:</strong> Halaman tabel <code>bps.go.id</code> tidak mengirim header <code>Access-Control-Allow-Origin</code> sehingga tidak bisa di-fetch langsung dari browser. Solusi: membuat script otomatis <code>scripts/fetch-bps.mjs</code> yang mengekstrak payload resmi BPS ke <code>data/bps-data.js</code> beserta timestamp unduh (sesuai ketentuan Bagian 2A PDF proyek).</li>
+    <li><strong>Pemekaran Provinsi &amp; Outlier Universitas Terbuka:</strong> Perubahan jumlah provinsi dari 34 (2018–2022) menjadi 38 (2023–2025) serta nilai ekstrem mahasiswa PTN Banten (1,88 juta) ditangani secara transparan melalui penanganan nilai <code>null</code>, pembedaan warna abu-abu berlabel <code>(incl. UT)</code> pada Bar Chart, dan switch toggle outlier pada Scatter Plot.</li>
+  </ul>
+
+  <h3>6.3 Rencana Pengembangan Lanjutan</h3>
+  <p>
+    Apabila tersedia waktu pengembangan tambahan, dashboard dapat diperluas dengan menambahkan peta koroplet (<em>Choropleth Map</em>) 38 provinsi Indonesia menggunakan GeoJSON resmi BPS serta menggabungkan data populasi usia kuliah (19–23 tahun) untuk menghitung <strong>Angka Partisipasi Kasar (APK)</strong> pendidikan tinggi di setiap provinsi.
+  </p>
+
+  <div class="avoid-break">
+    <h2>Lampiran Wajib: Lembar Deklarasi Penggunaan AI Generatif</h2>
+    <div class="decl-quote">
+      &ldquo;Kami, anggota kelompok yang tercantum di bawah ini, menyatakan bahwa kami menggunakan alat AI generatif dalam pengerjaan tugas Final Project CAK4XBB3 Visualisasi Data ini. Seluruh data yang digunakan bersumber asli dari Badan Pusat Statistik (BPS), dan seluruh interpretasi, insight, serta kesimpulan yang disampaikan merupakan hasil verifikasi dan pemahaman kami sendiri.&rdquo;
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:7%">No</th>
+          <th style="width:58%">Nama Lengkap</th>
+          <th style="width:35%">NIM</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Imelda Fajar Awalina Crisyanti</td><td><code>2311102004</code></td></tr>
+        <tr><td>2</td><td>Bayu Kuncoro Adi</td><td><code>2311102031</code></td></tr>
+        <tr><td>3</td><td>Muhammad Aulia Muzzaki Nugraha</td><td><code>2311102051</code></td></tr>
+        <tr><td>4</td><td>Caroline Carren Aurelia Riyanto</td><td><code>2311102174</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Rincian Penggunaan Alat AI Generatif</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:6%">No</th>
+          <th style="width:18%">Nama Tools AI</th>
+          <th style="width:24%">Bagian yang Dibantu</th>
+          <th style="width:38%">Bentuk Bantuan / Tujuan Prompt</th>
+          <th style="width:14%">Tingkat Ketergantungan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>Claude</strong></td>
+          <td>Perencanaan proyek &amp; review desain UI</td>
+          <td>Menyusun struktur awal <code>PROJECT_PLAN.md</code> sesuai ketentuan tugas dan memberikan evaluasi visual/UX (scrollspy, palet warna scatter, penanganan outlier Banten, tipografi).</td>
+          <td>Sedang</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>Antigravity (Google)</strong></td>
+          <td>Script akuisisi data BPS, kode dashboard web, debugging, &amp; draf dokumentasi</td>
+          <td>Menulis <code>scripts/fetch-bps.mjs</code> untuk ekstraksi data resmi BPS 2018–2025, membangun <code>index.html</code>, <code>style.css</code>, <code>app.js</code> (4 chart Chart.js, interaktivitas, animasi, tabel interaktif, dark mode), perbaikan responsif mobile, serta penyusunan draf README, laporan, dan outline slide.</td>
+          <td>Tinggi</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:8.4pt; color:#3f3f46; margin-top:4px;">
+      <strong>Keterangan Lampiran Screenshot Prompting (sesuai Bagian 7 Ketentuan AI):</strong> Seluruh tangkapan layar (screenshot) percakapan/prompt bersama Claude dan Antigravity—yang menampilkan nama platform AI, prompt yang diajukan, dan respons yang diberikan—dikumpulkan terpisah dalam satu berkas PDF bernama <code>Screenshot_AI_2311102031.pdf</code> (opsi b) agar laporan utama tetap ringkas dalam ketentuan 4–6 halaman.
+    </p>
+  </div>
+
+  <div class="footer-sign">
+    <span>CAK4XBB3 Visualisasi Data &mdash; Fakultas Informatika, Telkom University</span>
+    <span>Demo Live: https://visdat-pendidikan-tinggi-id.vercel.app/</span>
+  </div>
+</body>
+</html>

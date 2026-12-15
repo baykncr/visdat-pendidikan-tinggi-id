@@ -2,7 +2,7 @@
 
 > Visualisasi interaktif sebaran perguruan tinggi, dosen, dan mahasiswa (PTN & PTS) di 38 provinsi Indonesia menggunakan data resmi Badan Pusat Statistik (BPS) dan PDDikti tahun 2018–2025.
 
-- 🌐 **Demo Publik (Vercel):** `TODO: https://visdat-pendidikan-tinggi-id.vercel.app`
+- 🌐 **Demo Publik (Vercel):** https://visdat-pendidikan-tinggi-id.vercel.app/
 - 💻 **Repositori GitHub:** https://github.com/baykncr/visdat-pendidikan-tinggi-id
 - 🎓 **Mata Kuliah:** CAK4XBB3 Visualisasi Data — Fakultas Informatika, Telkom University
 

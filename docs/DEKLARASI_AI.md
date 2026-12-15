@@ -1,6 +1,6 @@
 # LEMBAR DEKLARASI PENGGUNAAN AI GENERATIF
 
-> **Petunjuk pengumpulan:** Lampirkan lembar ini di bagian akhir laporan PDF (sebelum daftar pustaka) bersama kompilasi screenshot prompting (`Screenshot_AI_[NIM].pdf` atau disisipkan langsung di lampiran laporan — *TODO: konfirmasi format lampiran yang diinginkan dosen*).
+> **Metode lampiran screenshot AI (sesuai Bagian 7 PDF Final Project):** Seluruh screenshot percakapan/prompt AI dikumpulkan terpisah dalam satu berkas PDF bernama **`Screenshot_AI_2311102031.pdf`** (opsi b) agar laporan utama tetap ringkas dalam batas **4–6 halaman**.
 
 ---
 
@@ -21,9 +21,8 @@
 
 | No | Nama Tools AI | Bagian yang Dibantu | Bentuk Bantuan / Tujuan Prompt | Tingkat Ketergantungan |
 |---|---|---|---|---|
-| 1 | Claude | Perencanaan awal proyek | Menyusun struktur `PROJECT_PLAN.md` awal sesuai ketentuan tugas | Sedang |
-| 2 | Antigravity (Google) | Penyesuaian rencana proyek ke topik BPS, script akuisisi data (`fetch-bps.mjs`), kode dashboard (`index.html`, `style.css`, `app.js`), serta draf dokumentasi | Pembaruan `PROJECT_PLAN.md`, pembuatan script pengambilan data resmi BPS 2018–2025, implementasi 4 chart Chart.js + interaktivitas + animasi, verifikasi kualitas data/kode, dan penyusunan draf `README.md`, laporan, & outline slide | `TODO: pilih Rendah / Sedang / Tinggi` |
-| 3 | `TODO: (opsional jika pakai AI lain)` | `TODO` | `TODO` | `TODO` |
+| 1 | Claude | Perencanaan proyek & review desain UI | Menyusun `PROJECT_PLAN.md` awal dan memberi masukan evaluasi visual (scrollspy, palet warna scatter, penanganan outlier Banten, tipografi) | Sedang |
+| 2 | Antigravity (Google) | Akuisisi data BPS (`fetch-bps.mjs`), implementasi kode dashboard (`index.html`, `style.css`, `app.js`), debugging, dan draf dokumentasi | Pembaruan rencana ke topik BPS 2018–2025, pembuatan script pengambil data resmi BPS, implementasi 4 chart Chart.js + interaktivitas + animasi + tabel interaktif + dark mode, serta penyusunan draf README, laporan, & outline slide | Tinggi |
 
 ---
 

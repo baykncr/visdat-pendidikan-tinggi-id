@@ -9,7 +9,7 @@
 
 - **Judul Proyek:** Dashboard Interaktif Akses Pendidikan Tinggi di Indonesia (BPS 2018–2025)
 - **Mata Kuliah:** CAK4XBB3 Visualisasi Data — Fakultas Informatika, Telkom University
-- **URL Dashboard Publik (Vercel):** `TODO: https://visdat-pendidikan-tinggi-id.vercel.app`
+- **URL Dashboard Publik (Vercel):** https://visdat-pendidikan-tinggi-id.vercel.app/
 - **Repositori GitHub Publik:** https://github.com/baykncr/visdat-pendidikan-tinggi-id
 - **Anggota Kelompok:**
   1. Imelda Fajar Awalina Crisyanti — `2311102004`

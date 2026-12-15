@@ -14,7 +14,7 @@
   2. Bayu Kuncoro Adi (2311102031)
   3. Muhammad Aulia Muzzaki Nugraha (2311102051)
   4. Caroline Carren Aurelia Riyanto (2311102174)
-- **Tautan:** `TODO: URL Vercel Publik` | `github.com/baykncr/visdat-pendidikan-tinggi-id`
+- **Tautan:** https://visdat-pendidikan-tinggi-id.vercel.app/ | https://github.com/baykncr/visdat-pendidikan-tinggi-id
 
 ---
 
