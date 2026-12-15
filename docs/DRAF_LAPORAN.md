@@ -12,10 +12,10 @@
 - **URL Dashboard Publik (Vercel):** `TODO: https://visdat-pendidikan-tinggi-id.vercel.app`
 - **Repositori GitHub Publik:** https://github.com/baykncr/visdat-pendidikan-tinggi-id
 - **Anggota Kelompok:**
-  1. `TODO: Nama Lengkap 1 — NIM`
-  2. `TODO: Nama Lengkap 2 — NIM`
-  3. `TODO: Nama Lengkap 3 — NIM`
-  4. `TODO: Nama Lengkap 4 — NIM`
+  1. Caroline Carren — `2311102174`
+  2. Imelda Fajar Awalina Crisyanti — `2311102004`
+  3. Muhammad Aulia Muzzaki Nugraha — `2311102051`
+  4. Bayu Kuncoro Adi — `2311102031`
 
 ---
 

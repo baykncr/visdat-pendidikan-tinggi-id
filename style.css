@@ -1208,6 +1208,31 @@ a:hover {
   color: var(--text-muted);
 }
 
+.member-list {
+  margin: 0.45rem 0 0.55rem;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  font-size: 0.79rem;
+}
+
+.member-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.member-list code {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */

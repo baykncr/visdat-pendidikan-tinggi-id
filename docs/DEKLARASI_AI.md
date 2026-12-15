@@ -6,9 +6,14 @@
 
 ## Pernyataan Integritas Akademik
 
-> "Saya, **`TODO: [Nama Lengkap]` / `[NIM]`**, menyatakan bahwa saya menggunakan alat AI generatif dalam pengerjaan tugas Final Project CAK4XBB3 Visualisasi Data ini. Seluruh data yang digunakan bersumber asli dari Badan Pusat Statistik (BPS), dan seluruh interpretasi, insight, serta kesimpulan yang disampaikan merupakan hasil verifikasi dan pemahaman saya sendiri."
+> "Kami, anggota kelompok yang tercantum di bawah ini, menyatakan bahwa kami menggunakan alat AI generatif dalam pengerjaan tugas Final Project CAK4XBB3 Visualisasi Data ini. Seluruh data yang digunakan bersumber asli dari Badan Pusat Statistik (BPS), dan seluruh interpretasi, insight, serta kesimpulan yang disampaikan merupakan hasil verifikasi dan pemahaman kami sendiri."
 
-*(Jika dikerjakan berkelompok, cantumkan nama & NIM seluruh anggota atau gandakan pernyataan per anggota sesuai ketentuan dosen.)*
+| No | Nama Lengkap | NIM |
+|---|---|---|
+| 1 | Caroline Carren | 2311102174 |
+| 2 | Imelda Fajar Awalina Crisyanti | 2311102004 |
+| 3 | Muhammad Aulia Muzzaki Nugraha | 2311102051 |
+| 4 | Bayu Kuncoro Adi | 2311102031 |
 
 ---
 

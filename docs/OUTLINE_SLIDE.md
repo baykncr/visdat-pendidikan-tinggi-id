@@ -9,7 +9,11 @@
 - **Judul:** Akses Pendidikan Tinggi di Indonesia (2018–2025)
 - **Subjudul:** Visualisasi Interaktif Data Resmi BPS & PDDikti Berbasis Web
 - **Identitas:** CAK4XBB3 Visualisasi Data · Fakultas Informatika, Telkom University
-- **Anggota:** `TODO: Daftar Nama & NIM`
+- **Anggota:**
+  1. Caroline Carren (2311102174)
+  2. Imelda Fajar Awalina Crisyanti (2311102004)
+  3. Muhammad Aulia Muzzaki Nugraha (2311102051)
+  4. Bayu Kuncoro Adi (2311102031)
 - **Tautan:** `TODO: URL Vercel Publik` | `github.com/baykncr/visdat-pendidikan-tinggi-id`
 
 ---

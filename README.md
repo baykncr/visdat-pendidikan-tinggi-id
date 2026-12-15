@@ -66,7 +66,7 @@
 
 ## Anggota Kelompok
 
-- `TODO: Nama Lengkap 1 (NIM)`
-- `TODO: Nama Lengkap 2 (NIM)`
-- `TODO: Nama Lengkap 3 (NIM)`
-- `TODO: Nama Lengkap 4 (NIM)`
+1. Caroline Carren (`2311102174`)
+2. Imelda Fajar Awalina Crisyanti (`2311102004`)
+3. Muhammad Aulia Muzzaki Nugraha (`2311102051`)
+4. Bayu Kuncoro Adi (`2311102031`)
